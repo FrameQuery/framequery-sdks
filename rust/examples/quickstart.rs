@@ -1,126 +1,65 @@
-//! FRAMEQUERY_API_KEY=fq_live_... cargo run --example quickstart
+//! Processes a file or URL and prints its transcript and scenes.
+//!
+//! ```text
+//! FRAMEQUERY_API_KEY=fq_live_... cargo run --example quickstart -- interview.mp4
+//! ```
 
-use framequery::{ClientBuilder, ProcessOptions};
-use std::time::Duration;
+use framequery::{Client, Error, ErrorKind, Format};
 
 #[tokio::main]
 async fn main() -> framequery::Result<()> {
-    // -----------------------------------------------------------------------
-    // 1. Create a client (reads FRAMEQUERY_API_KEY from environment)
-    // -----------------------------------------------------------------------
-    let client = ClientBuilder::new().build()?;
+    let source = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "https://cdn.example.com/keynote.mp4".to_owned());
+    let client = Client::from_env()?; // reads FRAMEQUERY_API_KEY
 
-    // Or provide the key directly:
-    // let client = Client::new("fq_live_abc123");
-
-    // -----------------------------------------------------------------------
-    // 2. Check your quota
-    // -----------------------------------------------------------------------
-    let quota = client.get_quota().await?;
-    println!("Plan: {}", quota.plan);
-    println!("Included hours: {:.1}", quota.included_hours);
-    println!("Credits balance: {:.1}h", quota.credits_balance_hours);
-    if let Some(ref date) = quota.reset_date {
-        println!("Resets: {}", date);
-    }
-    println!();
-
-    // -----------------------------------------------------------------------
-    // 3. Process a local file (upload + poll until complete)
-    // -----------------------------------------------------------------------
-    let result = client.process("demo.mp4", None).await?;
-
-    println!("Job {} completed!", result.job_id);
-    println!("Duration: {:.1}s", result.duration);
-    println!("Scenes:");
-    for scene in &result.scenes {
-        println!(
-            "  [{:.1}s] {} (objects: {})",
-            scene.end_time,
-            scene.description,
-            scene.objects.join(", ")
-        );
-    }
-    println!("Transcript:");
-    for seg in &result.transcript {
-        println!(
-            "  [{:.1}s - {:.1}s] {}",
-            seg.start_time, seg.end_time, seg.text
-        );
-    }
-    println!();
-
-    // -----------------------------------------------------------------------
-    // 4. Process a remote URL with progress callback
-    // -----------------------------------------------------------------------
-    let opts = ProcessOptions {
-        poll_interval: Duration::from_secs(3),
-        timeout: Duration::from_secs(600),
-        on_progress: Some(Box::new(|job| {
-            print!("  Status: {}", job.status);
-            if let Some(eta) = job.eta_seconds {
-                print!(" (ETA: {:.0}s)", eta);
-            }
-            println!();
-        })),
-        ..Default::default()
-    };
+    // Keyless: what would an hour of footage cost?
+    let estimate = client.pricing().estimate(3600.0).await?;
+    println!("one hour costs {} cents", estimate.cents);
 
     let result = client
-        .process_url("https://example.com/sample.mp4", Some(opts))
-        .await?;
+        .process(source.as_str())
+        .metadata([("source", "quickstart")])
+        .on_progress(|job| println!("  {} (vision {})", job.state, job.stages.vision.status))
+        .on_upload_progress(|sent, total| println!("  uploaded {sent}/{total:?} bytes"))
+        .await;
+    let result = match result {
+        Ok(result) => result,
+        Err(Error::JobFailed(e)) => {
+            eprintln!(
+                "job {} failed: {:?} at {:?}",
+                e.job().job_id,
+                e.code(),
+                e.stage()
+            );
+            return Ok(());
+        }
+        Err(Error::Api(e)) if e.kind() == ErrorKind::RateLimit => {
+            eprintln!(
+                "rate limited; retry in {:?} (request {:?})",
+                e.retry_after(),
+                e.request_id()
+            );
+            return Ok(());
+        }
+        Err(e) => return Err(e),
+    };
 
-    println!(
-        "URL job {} completed with {} scenes.",
-        result.job_id,
-        result.scenes.len()
-    );
-    println!();
-
-    // -----------------------------------------------------------------------
-    // 5. Upload without waiting (fire-and-forget)
-    // -----------------------------------------------------------------------
-    let job = client.upload("another_video.mp4", None).await?;
-    println!("Uploaded! Job ID: {} (status: {})", job.id, job.status);
-
-    // Check it later:
-    let job = client.get_job(&job.id).await?;
-    println!("Current status: {}", job.status);
-    if job.is_terminal() {
-        println!(
-            "Job is done (complete={}, failed={})",
-            job.is_complete(),
-            job.is_failed()
-        );
-    }
-    // If complete, parse the processing result directly from the job:
-    if let Some(result) = job.result() {
-        println!(
-            "Duration: {:.1}s, {} scenes",
-            result.duration,
-            result.scenes.len()
-        );
-    }
-    println!();
-
-    // -----------------------------------------------------------------------
-    // 6. List jobs with pagination
-    // -----------------------------------------------------------------------
-    let mut cursor: Option<String> = None;
-    loop {
-        let page = client
-            .list_jobs(Some(10), cursor.as_deref(), Some("COMPLETED"))
+    if let Some(transcript) = &result.transcript {
+        println!("Transcript: {}", transcript.text);
+        let srt = client
+            .jobs()
+            .transcript_text(result.job.job_id.clone(), Format::Srt)
             .await?;
-
-        for job in &page.jobs {
-            println!("  {} | {} | {}", job.id, job.status, job.filename);
-        }
-
-        if !page.has_more() {
-            break;
-        }
-        cursor = page.next_cursor;
+        println!("{srt}");
     }
-
+    for scene in result.scenes.unwrap_or_default() {
+        println!(
+            "[{:6.1}s - {:6.1}s] {}",
+            scene.start_time,
+            scene.end_time,
+            scene.description.unwrap_or_default()
+        );
+    }
     Ok(())
 }

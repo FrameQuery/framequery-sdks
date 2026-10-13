@@ -1,7 +1,11 @@
+// Command quickstart processes a file or URL and prints its transcript and scenes.
+//
+//	FRAMEQUERY_API_KEY=fq_live_... go run ./examples/quickstart interview.mp4
 package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -11,68 +15,47 @@ import (
 )
 
 func main() {
-	client := framequery.New(os.Getenv("FRAMEQUERY_API_KEY"))
-	ctx := context.Background()
+	if len(os.Args) < 2 {
+		log.Fatal("usage: quickstart <file or https:// URL>")
+	}
+	c := framequery.NewClient() // reads FRAMEQUERY_API_KEY
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+	defer cancel()
 
-	// 1. Process a local file (upload + wait)
-	result, err := client.Process(ctx, "interview.mp4", &framequery.ProcessOptions{
+	// Keyless: what would this cost?
+	if est, err := c.Pricing.Estimate(ctx, &framequery.EstimateParams{DurationSeconds: 3600}); err == nil {
+		fmt.Printf("one hour of footage costs %d cents\n", est.Cents)
+	}
+
+	res, err := c.Process(ctx, os.Args[1], &framequery.ProcessParams{
+		Metadata: map[string]string{"source": "quickstart"},
 		OnProgress: func(j *framequery.Job) {
-			fmt.Printf("  Status: %s (ETA: %.0fs)\n", j.Status, j.ETASeconds)
+			fmt.Printf("  %s (vision %s, transcript %s)\n", j.State, j.Stages.Vision.Status, j.Stages.Transcript.Status)
+		},
+		OnUploadProgress: func(sent, total int64) {
+			fmt.Printf("  uploaded %d/%d bytes\n", sent, total)
 		},
 	})
-	if err != nil {
+	var failed *framequery.JobFailedError
+	switch {
+	case errors.As(err, &failed):
+		log.Fatalf("job %s failed: %s at %s", failed.Job.JobID, failed.Code, failed.Stage)
+	case errors.Is(err, framequery.ErrRateLimit):
+		var apiErr *framequery.APIError
+		errors.As(err, &apiErr)
+		log.Fatalf("rate limited; retry in %s (request %s)", apiErr.RetryAfter, apiErr.RequestID)
+	case err != nil:
 		log.Fatal(err)
 	}
-	fmt.Printf("Duration: %.1fs\n", result.Duration)
-	for _, s := range result.Scenes {
-		fmt.Printf("  [%.1fs] %s — %v\n", s.EndTime, s.Description, s.Objects)
-	}
-	for _, t := range result.Transcript {
-		fmt.Printf("  [%.1f-%.1fs] %s\n", t.StartTime, t.EndTime, t.Text)
-	}
 
-	// 2. Process from URL
-	urlResult, err := client.ProcessURL(ctx, "https://cdn.example.com/video.mp4", nil)
-	if err != nil {
-		log.Fatal(err)
+	if res.Transcript != nil {
+		fmt.Println("Transcript:", res.Transcript.Text)
 	}
-	fmt.Printf("URL video: %.1fs, %d scenes\n", urlResult.Duration, len(urlResult.Scenes))
-
-	// 3. Upload without waiting
-	job, err := client.Upload(ctx, "video.mp4", nil)
-	if err != nil {
-		log.Fatal(err)
+	for _, s := range res.Scenes {
+		fmt.Printf("[%6.1fs - %6.1fs] %s\n", s.StartTime, s.EndTime, s.Description)
 	}
-	fmt.Printf("Job created: %s (%s)\n", job.ID, job.Status)
-
-	// Check back later
-	job, err = client.GetJob(ctx, job.ID)
-	if err != nil {
-		log.Fatal(err)
+	srt, err := c.Jobs.TranscriptText(ctx, res.Job.JobID, framequery.FormatSRT, nil)
+	if err == nil {
+		fmt.Println(srt)
 	}
-	fmt.Printf("Job status: %s\n", job.Status)
-	if result, ok := job.Result(); ok {
-		fmt.Printf("Duration: %.1fs, %d scenes\n", result.Duration, len(result.Scenes))
-	}
-
-	// 4. Check quota
-	quota, err := client.GetQuota(ctx)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("Plan: %s, Credits: %.1fh remaining\n", quota.Plan, quota.CreditsBalanceHours)
-
-	// 5. List jobs
-	page, err := client.ListJobs(ctx, &framequery.ListJobsOptions{Limit: 10, Status: "COMPLETED"})
-	if err != nil {
-		log.Fatal(err)
-	}
-	for _, j := range page.Jobs {
-		fmt.Printf("  %s: %s — %s\n", j.ID, j.Status, j.Filename)
-	}
-	if page.HasMore() {
-		fmt.Printf("  ... more available (cursor: %s)\n", page.NextCursor)
-	}
-
-	_ = time.Second // avoid unused import
 }

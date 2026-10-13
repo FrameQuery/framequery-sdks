@@ -5,7 +5,7 @@ on:
     branches: [master]
     tags: ["rust-v*"]
   pull_request:
-    paths: ["rust/**"]
+    paths: ["rust/**", "conformance/**"]
   workflow_dispatch:
     inputs:
       publish:
@@ -26,7 +26,7 @@ jobs:
         with:
           components: clippy, rustfmt
       - run: cargo fmt -- --check
-      - run: cargo clippy -- -D warnings
+      - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: cargo build --release
 

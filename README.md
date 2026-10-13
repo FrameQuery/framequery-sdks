@@ -7,14 +7,15 @@ and transcripts for any video or audio file. Upload a file (or pass a URL), wait
 |---|---|---|---|
 | [Python](./python) | `framequery` | `pip install framequery` | 0.2.0 |
 | [TypeScript / JavaScript](./typescript) | `framequery` | `npm install framequery` | 0.2.0 |
-| [Go](./go) | `github.com/framequery/framequery-go` | `go get github.com/framequery/framequery-go` | 0.1 — 0.2 port pending |
-| [Rust](./rust) | `framequery` | `cargo add framequery` | 0.1 — 0.2 port pending |
-| [Ruby](./ruby) | `framequery` | `gem install framequery` | 0.1 — 0.2 port pending |
+| [Go](./go) | `github.com/framequery/framequery-go` | `go get github.com/framequery/framequery-go` | 0.2.0 |
+| [Rust](./rust) | `framequery` | `cargo add framequery` | 0.2.0 |
+| [Ruby](./ruby) | `framequery` | `gem install framequery` | 0.2.0 (CI-tested) |
 | [MCP server](./mcp) | `@framequery/mcp` | `npx -y @framequery/mcp` | 0.1.0 |
 
-Python and TypeScript 0.2 are the reference implementations of [DESIGN.md](./DESIGN.md): the same
-resources, method names, errors, retry, polling and upload behaviour in both. Go, Rust and Ruby still
-ship the 0.1 API and will be ported to the same design.
+Every SDK implements [DESIGN.md](./DESIGN.md): the same resources, method names, errors, retry,
+polling and upload behaviour, in each language's idiom. Python and TypeScript are the reference
+implementations; Go, Rust and Ruby are ports of them, and every package's test suite runs every case
+of the shared [conformance fixtures](./conformance). The Ruby port is verified in CI (Ruby 3.1-3.4).
 
 ## Quickstart
 
@@ -49,8 +50,49 @@ for (const scene of result.scenes ?? []) {
 }
 ```
 
-Both SDKs also cover URL jobs, batches, resumable uploads straight to cloud storage, auto-paging job
-lists, server-rendered SRT/VTT/TXT transcripts, price estimates (no key needed), credits, typed
+### Go
+
+```go
+c := framequery.NewClient() // reads FRAMEQUERY_API_KEY
+res, err := c.Process(ctx, "interview.mp4", nil) // or an https:// URL: upload, wait, fetch results
+if err != nil {
+	log.Fatal(err)
+}
+if res.Transcript != nil {
+	fmt.Println(res.Transcript.Text)
+}
+for _, s := range res.Scenes {
+	fmt.Printf("%.1fs  %s
+", s.StartTime, s.Description)
+}
+```
+
+### Rust
+
+```rust
+let client = framequery::Client::from_env()?; // reads FRAMEQUERY_API_KEY
+let result = client.process("interview.mp4").await?; // or an https:// URL: upload, wait, fetch results
+
+if let Some(t) = &result.transcript {
+    println!("{}", t.text);
+}
+for scene in result.scenes.unwrap_or_default() {
+    println!("{:.1}s  {}", scene.start_time, scene.description.unwrap_or_default());
+}
+```
+
+### Ruby
+
+```ruby
+client = FrameQuery::Client.new # reads FRAMEQUERY_API_KEY
+result = client.process("interview.mp4") # or an https:// URL: upload, wait, fetch results
+
+puts result.transcript ? result.transcript.text : "(no speech)"
+(result.scenes || []).each { |scene| puts format("%.1fs  %s", scene.start_time, scene.description) }
+```
+
+Every SDK also covers URL jobs, batches, resumable uploads straight to cloud storage, auto-paging
+job lists, server-rendered SRT/VTT/TXT transcripts, price estimates (no key needed), credits, typed
 errors with stable codes, automatic retries with idempotency keys, and Standard Webhooks
 verification. See each package's README.
 

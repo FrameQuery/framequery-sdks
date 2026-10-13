@@ -2,6 +2,7 @@
 
 require "rake/testtask"
 
+# bundle exec rake test: every test/*_test.rb, including every case of ../conformance/*.json.
 Rake::TestTask.new(:test) do |t|
   t.libs << "test"
   t.libs << "lib"

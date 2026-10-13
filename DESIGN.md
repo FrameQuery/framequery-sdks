@@ -1,7 +1,8 @@
 # FrameQuery SDK 0.2: cross-language design
 
-Status: **normative** for every SDK in this repo. Python and TypeScript implement it in 0.2.0. Go,
-Rust and Ruby port it next (see [Notes for the Go/Rust/Ruby ports](#14-notes-for-the-gorustruby-ports)).
+Status: **normative** for every SDK in this repo. Python and TypeScript (the reference
+implementations) and the Go, Rust and Ruby ports implement it in 0.2.0; the ports' language-specific
+choices are recorded in [Notes for the Go/Rust/Ruby ports](#14-notes-for-the-gorustruby-ports).
 
 Sources of truth, in order:
 
@@ -37,16 +38,16 @@ error class without reading the docs, in any of the five languages, and the gues
 
 ## 2. Client
 
-| Option | Python | TypeScript | Default | Env var |
-|---|---|---|---|---|
-| API key | `api_key` | `apiKey` | env | `FRAMEQUERY_API_KEY` |
-| Base URL | `base_url` | `baseURL` | `https://api.framequery.com/v1/api` | `FRAMEQUERY_BASE_URL` |
-| Webhook secret | `webhook_secret` | `webhookSecret` | env | `FRAMEQUERY_WEBHOOK_SECRET` |
-| Request timeout | `timeout` (s) | `timeout` (ms) | 60 s | |
-| Max retries | `max_retries` | `maxRetries` | 3 | |
-| Extra headers | `default_headers` | `defaultHeaders` | none | |
-| HTTP stack | `http_client` (`httpx.Client` / `httpx.AsyncClient`) | `fetch` | built in | |
-| Logging | `logging.getLogger("framequery")` | `logger`, `logLevel` | off | `FRAMEQUERY_LOG=debug\|info\|warn` |
+| Option | Python | TypeScript | Go (`framequery.With…`) | Rust (`ClientBuilder::…`) | Ruby | Default | Env var |
+|---|---|---|---|---|---|---|---|
+| API key | `api_key` | `apiKey` | `WithAPIKey` | `api_key` | `api_key:` | env | `FRAMEQUERY_API_KEY` |
+| Base URL | `base_url` | `baseURL` | `WithBaseURL` | `base_url` | `base_url:` | `https://api.framequery.com/v1/api` | `FRAMEQUERY_BASE_URL` |
+| Webhook secret | `webhook_secret` | `webhookSecret` | `WithWebhookSecret` | `webhook_secret` | `webhook_secret:` | env | `FRAMEQUERY_WEBHOOK_SECRET` |
+| Request timeout | `timeout` (s) | `timeout` (ms) | `WithTimeout` (`time.Duration`) | `timeout` (`Duration`) | `timeout:` (s) | 60 s | |
+| Max retries | `max_retries` | `maxRetries` | `WithMaxRetries` | `max_retries` | `max_retries:` | 3 | |
+| Extra headers | `default_headers` | `defaultHeaders` | `WithHeader` | `default_header` | `default_headers:` | none | |
+| HTTP stack | `http_client` (`httpx.Client` / `httpx.AsyncClient`) | `fetch` | `WithHTTPClient` (`*http.Client`) | `http_client` (`reqwest::Client`, API calls only) | `transport:` (advanced) | built in | |
+| Logging | `logging.getLogger("framequery")` | `logger`, `logLevel` | `WithLogger` (`*slog.Logger`) | `tracing` events | `logger:` | off | `FRAMEQUERY_LOG=debug\|info\|warn` (not Rust) |
 
 * **Missing key is not a construction error.** Keyless endpoints (`pricing.get`, `pricing.estimate`,
   `formats.list`) and webhook verification work without one. The first call that needs a key raises
@@ -87,10 +88,10 @@ coroutines. Go methods take `ctx context.Context` first.
 | Client | | `FrameQuery()` / `AsyncFrameQuery()` | `new FrameQuery()` | `framequery.NewClient(opts...)` | `Client::from_env()` / `Client::builder()` | `FrameQuery::Client.new` |
 | **Process** (upload or URL, wait, fetch results) | create + poll + results | `fq.process(src, processing_mode=...)` | `fq.process(src, { processingMode })` | `c.Process(ctx, src, &framequery.ProcessParams{})` | `c.process(src).processing_mode(m).send().await?` | `c.process(src, processing_mode: "all")` |
 | Create + upload a file | `POST /jobs` + upload | `fq.jobs.create(file, ...)` | `fq.jobs.create(file, {...})` | `c.Jobs.Create(ctx, file, &CreateJobParams{})` | `c.jobs().create(file)` | `c.jobs.create(file, ...)` |
-| Create, upload elsewhere | `POST /jobs` | `fq.jobs.create_upload(file_name=...)` | `fq.jobs.createUpload({ fileName })` | `c.Jobs.CreateUpload(ctx, params)` | `c.jobs().create_upload(params)` | `c.jobs.create_upload(file_name:)` |
+| Create, upload elsewhere | `POST /jobs` | `fq.jobs.create_upload(file_name=...)` | `fq.jobs.createUpload({ fileName })` | `c.Jobs.CreateUpload(ctx, params)` | `c.jobs().create_upload(file_name)` | `c.jobs.create_upload(file_name:)` |
 | Create from URL | `POST /jobs/from-url` | `fq.jobs.create_from_url(url, ...)` | `fq.jobs.createFromUrl(url, {...})` | `c.Jobs.CreateFromURL(ctx, url, params)` | `c.jobs().create_from_url(url)` | `c.jobs.create_from_url(url, ...)` |
 | Get | `GET /jobs/{id}` | `fq.jobs.get(job_id)` | `fq.jobs.get(jobId)` | `c.Jobs.Get(ctx, id)` | `c.jobs().get(id)` | `c.jobs.get(id)` |
-| List (auto-paging) | `GET /jobs` | `for job in fq.jobs.list(state=...)` | `for await (const job of fq.jobs.list({ state }))` | `for job, err := range c.Jobs.ListAutoPaging(ctx, p)` | `c.jobs().list(p).into_stream()` | `c.jobs.list(state:).auto_paging_each { }` |
+| List (auto-paging) | `GET /jobs` | `for job in fq.jobs.list(state=...)` | `for await (const job of fq.jobs.list({ state }))` | `for job, err := range c.Jobs.ListAutoPaging(ctx, p)` | `c.jobs().list().state(s).into_stream()` | `c.jobs.list(state:).auto_paging_each { }` |
 | Wait | poll `GET /jobs/{id}` | `fq.jobs.wait(job_id, timeout=...)` | `fq.jobs.wait(jobId, { timeout })` | `c.Jobs.Wait(ctx, id, &WaitOptions{})` | `c.jobs().wait(id)` | `c.jobs.wait(id)` |
 | Cancel | `POST /jobs/{id}/cancel` | `fq.jobs.cancel(job_id)` | `fq.jobs.cancel(jobId)` | `c.Jobs.Cancel(ctx, id)` | `c.jobs().cancel(id)` | `c.jobs.cancel(id)` |
 | Transcript (JSON) | `GET /jobs/{id}/transcript` | `fq.jobs.transcript(job_id)` | `fq.jobs.transcript(jobId)` | `c.Jobs.Transcript(ctx, id, p)` | `c.jobs().transcript(id)` | `c.jobs.transcript(id)` |
@@ -98,12 +99,12 @@ coroutines. Go methods take `ctx context.Context` first.
 | Scenes | `GET /jobs/{id}/scenes` | `fq.jobs.scenes(job_id)` | `fq.jobs.scenes(jobId)` | `c.Jobs.Scenes(ctx, id)` | `c.jobs().scenes(id)` | `c.jobs.scenes(id)` |
 | Batch | `POST /jobs/batch` | `fq.batches.create(clips, mode=...)` | `fq.batches.create(clips, { mode })` | `c.Batches.Create(ctx, clips, p)` | `c.batches().create(clips)` | `c.batches.create(clips, mode:)` |
 | Price table | `GET /pricing` | `fq.pricing.get()` | `fq.pricing.get()` | `c.Pricing.Get(ctx)` | `c.pricing().get()` | `c.pricing.get` |
-| Price estimate | `GET /pricing/estimate` | `fq.pricing.estimate(duration_seconds, ...)` | `fq.pricing.estimate(durationSeconds, {...})` | `c.Pricing.Estimate(ctx, p)` | `c.pricing().estimate(p)` | `c.pricing.estimate(duration_seconds, ...)` |
+| Price estimate | `GET /pricing/estimate` | `fq.pricing.estimate(duration_seconds, ...)` | `fq.pricing.estimate(durationSeconds, {...})` | `c.Pricing.Estimate(ctx, p)` | `c.pricing().estimate(duration_seconds)` | `c.pricing.estimate(duration_seconds, ...)` |
 | Formats | `GET /formats` | `fq.formats.list()` | `fq.formats.list()` | `c.Formats.List(ctx)` | `c.formats().list()` | `c.formats.list` |
 | Balance | `GET /quota` | `fq.quota.get()` | `fq.quota.get()` | `c.Quota.Get(ctx)` | `c.quota().get()` | `c.quota.get` |
 | Verify webhook | | `fq.webhooks.verify(payload, headers)` / `framequery.webhooks.verify(payload, headers, secret)` | `await fq.webhooks.verify(payload, headers)` / `verifyWebhook(payload, headers, secret)` | `framequery.VerifyWebhook(payload, r.Header, secret)` | `framequery::webhooks::verify(&payload, &headers, &secret)` | `FrameQuery::Webhooks.verify(payload, headers, secret)` |
 | Verify + parse webhook | | `fq.webhooks.unwrap(payload, headers)` | `await fq.webhooks.unwrap(payload, headers)` | `framequery.UnwrapWebhook(payload, r.Header, secret)` | `framequery::webhooks::unwrap(...)` | `FrameQuery::Webhooks.unwrap(...)` |
-| Delivery log | `GET /webhooks/deliveries` | `fq.webhooks.list_deliveries(job_id=...)` | `fq.webhooks.listDeliveries({ jobId })` | `c.Webhooks.ListDeliveries(ctx, p)` | `c.webhooks().list_deliveries(p)` | `c.webhooks.list_deliveries(job_id:)` |
+| Delivery log | `GET /webhooks/deliveries` | `fq.webhooks.list_deliveries(job_id=...)` | `fq.webhooks.listDeliveries({ jobId })` | `c.Webhooks.ListDeliveries(ctx, p)` | `c.webhooks().list_deliveries().job_id(id)` | `c.webhooks.list_deliveries(job_id:)` |
 | Test delivery | `POST /webhooks/test` | `fq.webhooks.send_test(url)` | `fq.webhooks.sendTest(url)` | `c.Webhooks.SendTest(ctx, url)` | `c.webhooks().send_test(url)` | `c.webhooks.send_test(url)` |
 
 Not exposed in 0.2 (reachable with any HTTP client): `GET /jobs/{id}/audioTracks[/{i}]` (the
@@ -541,14 +542,91 @@ for `isError` results, streaming uploads, and a browser-safe core. Env: `FRAMEQU
   are just strings. `ListAutoPaging` returns `iter.Seq2[Job, error]` (Go 1.23). Uploads read with
   `io.ReaderAt` (`*os.File`) and `io.SectionReader` per chunk; plain `io.Reader` sources use the
   one-chunk buffer. `Wait` honours `ctx` cancellation in addition to its deadline.
+
+  As built (0.2.0, Go 1.22+, standard library only):
+  * The tree's root and `APIError` class are the sentinels `ErrFrameQuery` (every SDK error matches
+    it) and `ErrAPI` (every `*APIError`); `ErrTimeout` also matches `ErrConnection`.
+    `APIError.Kind()` returns the most specific sentinel and `HasRetryAfter()` tells a missing
+    `Retry-After` from `0`. The `ResultsUnavailableError` / `ResultsNotReadyError` extras are
+    fields on `APIError` (`Reason`, `State`, `Stage`, `StageStatus`, `ErrorCode`, `TrackIndex`).
+    The other classes are types: `*JobFailedError`, `*JobCancelledError`, `*WaitTimeoutError`,
+    `*UploadError`, `*WebhookVerificationError`. A cancelled `ctx` returns the context's error.
+  * `ListAutoPaging` returns `func(yield func(Job, error) bool)`: the exact shape of
+    `iter.Seq2[Job, error]` without importing `iter`, so the module still builds on Go 1.22 and Go
+    1.23+ callers range over it. `Jobs.List` returns the first `*JobPage` (`NextPage(ctx)`).
+  * `Process(ctx, src string, p)` takes a URL or a file path; `ProcessReader(ctx, r, p)` uploads any
+    `io.Reader` (Go has no union type for "path, file object, bytes or stream").
+    `Jobs.GetWithParams` carries `include`.
+  * Absent optional strings are `""`; absent optional numbers and booleans are `nil` pointers
+    (`framequery.Ptr(1)` builds one); maps and slices are never nil. An unknown upload total is
+    reported as `-1` (like `http.Request.ContentLength`), not `null`.
+  * Models implement `json.Unmarshaler` (lenient: a field of the wrong type is absent) and keep the
+    wire JSON for `RawJSON()`. `VerifyWebhook` takes `http.Header` (case-insensitive, also for
+    hand-built maps); `WithTolerance` changes the window.
 * **Rust:** `Error::Api(ApiError)` with `kind: ErrorKind` (`#[non_exhaustive]`, one variant per class)
   and `code: ErrorCode` (`#[non_exhaustive]`, `Unknown(String)` variant); `JobState::Unknown(String)`.
   Async on tokio + reqwest (`rustls`), streaming bodies via `reqwest::Body::wrap_stream`; `list()`
   returns a `Stream` (`into_stream()`); builders for optional params. Webhooks with `hmac` + `sha2` +
   `base64` + `subtle::ConstantTimeEq`.
+
+  As built (0.2.0):
+  * `ApiError` is a struct with accessors (`kind()`, `status()`, `code()`, `message()`, `doc_url()`,
+    `param()`, `request_id()`, `retry_after()`, `body()`, `headers()`, plus `reason()`, `state()`,
+    `stage()`, `stage_status()`, `error_code()`, `track_index()`) over a boxed inner value, so
+    `Error` stays small. The base `APIError` class is `ErrorKind::Other`; `APITimeoutError` is
+    `ErrorKind::Timeout` and `ErrorKind::is_connection()` is true for it (its parent class). The
+    non-API classes are the variants `JobFailed`, `JobCancelled`, `WaitTimeout`, `Upload`,
+    `WebhookVerification` (`reason()` is a `WebhookErrorReason` enum with `as_str()`).
+  * Every builder implements `IntoFuture`, so `.await` works without `.send()`. The required
+    argument is positional: `create(file)`, `create_upload(file_name)`, `create_from_url(url)`,
+    `estimate(duration_seconds)`; `list()` and `list_deliveries()` take only builder options.
+    `list().into_stream()` returns a named `JobStream` (`Stream<Item = Result<Job>>` with an inherent
+    `next()`); `list().await` is the first `JobPage` (`next_page()`).
+  * Uploads take an `UploadSource` (`path`, `bytes`, or `reader(AsyncRead, Option<len>)`; `&str`,
+    `PathBuf` and `Vec<u8>` convert). `process()` takes a `Source`: a `&str`/`String` starting with
+    `http(s)://` is a URL, anything else a path. Progress totals are `Option<u64>` (`None` while a
+    stream's size is unknown). Uploads always use their own reqwest client (no default headers,
+    cookies or redirects), whatever `http_client(...)` configured.
+  * `extra` holds only the fields the model did not read (`statusHistory`, `processedData`, ...);
+    models implement `Deserialize` (lenient: a wrong-typed field is absent) and `Serialize` back to
+    the wire names. `WebhookEvent.r#type` is the event type. `webhooks::verify` takes any `Headers`
+    (`http::HeaderMap`, string maps, name-value slices); `verify_with` / `unwrap_with` take a
+    tolerance and a fixed "now". `FrameQuery` is an alias of `Client`.
+  * Logging is `tracing` events (`framequery.request`, `framequery.request.retry`,
+    `framequery.upload.request`); a library does not install a subscriber, so `FRAMEQUERY_LOG` does
+    not apply. The user agent is `framequery-rust/0.2.0 (rust; <os>)` (the compiler version is not
+    known at run time without a build script).
+  * The conformance suite is in-crate (`src/tests/`) so it can swap the HTTP transport and the clock
+    without public test hooks.
 * **Ruby:** sync, `Net::HTTP` (no runtime deps), keyword args, `FrameQuery::Error` hierarchy with the
   canonical names under `FrameQuery::` (`FrameQuery::RateLimitError`, …), `auto_paging_each`,
   `OpenSSL::HMAC` + `Rack::Utils.secure_compare`-style constant-time compare (implement it locally).
+
+  As built (0.2.0, Ruby 3.1+, CI-tested on 3.1-3.4):
+  * `FrameQuery::Error` is the root and `FrameQuery::FrameQueryError` an alias of it, so every
+    canonical class name resolves under `FrameQuery::`.
+  * `jobs.list` returns the first `JobPage`: `each` walks that page (Enumerable),
+    `auto_paging_each` walks every page (an Enumerator without a block), and a block passed to
+    `jobs.list` auto-pages. `jobs.wait` and `process` take the progress callback as `on_progress:`
+    or a block; `jobs.create` takes `on_upload_progress:` or a block.
+  * Upload sources: a `String`/`Pathname` is a path (as Python's `str`); in-memory bytes go through
+    `StringIO`. Seekable IOs (`File`, `StringIO`, `Tempfile`) are read at offsets; other IOs and
+    Enumerables of String chunks are streams. A stream's single `PUT` is sent with
+    `Transfer-Encoding: chunked`. Requests use a `Net::HTTPGenericRequest` subclass that never adds
+    Net::HTTP's default `Content-Type: application/x-www-form-urlencoded` (it would break signed
+    uploads); storage requests send `Content-Length: 0` explicitly when there is no body, and
+    `Net::HTTP#max_retries` is 0 (Net::HTTP would otherwise re-send a PUT once on its own with an
+    already consumed body stream, truncating a streamed upload).
+  * Predicates are `terminal?` / `complete?` with `is_terminal` / `is_complete` aliases;
+    `UploadTarget#method` returns the upload method (with an argument it is still `Object#method`).
+  * Webhook headers may be a Hash (any case), Rails `request.headers` or a Rack env
+    (`HTTP_WEBHOOK_ID`); `verify`/`unwrap` take `tolerance:` and `now:`. Base64 uses
+    `pack("m0")`/`unpack1("m0")` (strict) because the `base64` gem is not a default gem from 3.4.
+  * No `logger` require (it warns on 3.4): `logger:` takes any object with `debug`/`info`, and
+    `FRAMEQUERY_LOG` uses a tiny built-in stderr logger.
+  * The suite is Minitest (`bundle exec rake test`): every conformance case, unit tests, and a
+    real-socket test of the bytes Net::HTTP sends. The Ruby port was written on a machine without
+    Ruby and is verified in CI only.
 * **All:** the README skeleton is the same (install → ≤ 10-line quickstart → URL jobs → uploads →
   webhooks → errors → configuration); the user agent is `framequery-<lang>/<version> (...)`; the 0.1
   APIs (`process_url`, `get_job`, `get_quota`, `upload`, `list_jobs`) are removed, not aliased: their
