@@ -1,0 +1,40 @@
+name: MCP server
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - "mcp/**"
+      - "typescript/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/mcp.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      # @framequery/mcp depends on framequery ^0.2.0, resolved to ./typescript through the root
+      # package.json (workspace "mcp" + file:typescript), so build the local SDK first.
+      - name: Build the local framequery SDK
+        working-directory: typescript
+        run: |
+          npm ci
+          npm run build
+      - name: Install (repo root workspace)
+        run: npm ci
+      - run: npm run typecheck -w @framequery/mcp
+      - run: npm run lint -w @framequery/mcp
+      - run: npm test -w @framequery/mcp
+      - run: npm run build -w @framequery/mcp
+      - name: Smoke-test the bin
+        run: node mcp/dist/cli.js --version
