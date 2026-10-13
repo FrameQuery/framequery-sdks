@@ -501,14 +501,14 @@ of one event: dedupe on it). A verified body that is not a JSON object raises
 
 ---
 
-## 13. MCP server: `@framequery/mcp` (later workstream, not implemented here)
+## 13. MCP server: `@framequery/mcp` (implemented in [mcp/](./mcp))
 
 A stdio MCP **action** server, TypeScript, thin over this TS SDK, runnable with `npx -y @framequery/mcp`,
 documented for Claude Desktop, Claude Code and Cursor (plan §15; detailed spec in the DX review §5).
 
 | Tool | SDK call | Billable | Annotations |
 |---|---|---|---|
-| `process_video` | `jobs.createFromUrl` or `jobs.create` (resumable upload), then `jobs.wait` for ≤ `waitSeconds` (≤ 50) | yes | `openWorldHint`, `idempotentHint` |
+| `process_video` | `jobs.createFromUrl`, or `jobs.createUpload` then `jobs.create` (same idempotency key, resumable upload in the background); returns at once, never waits | yes | `openWorldHint`, `idempotentHint` |
 | `wait_for_job` | `jobs.wait` with a ≤ 50 s deadline + MCP progress notifications | no | `readOnlyHint` |
 | `get_job` | `jobs.get` (`include=none`) | no | `readOnlyHint` |
 | `get_transcript` | `jobs.transcript` (compact text, paged by time, `maxChars` budget) | no | `readOnlyHint` |

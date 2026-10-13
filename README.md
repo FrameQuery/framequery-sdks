@@ -10,6 +10,7 @@ and transcripts for any video or audio file. Upload a file (or pass a URL), wait
 | [Go](./go) | `github.com/framequery/framequery-go` | `go get github.com/framequery/framequery-go` | 0.1 — 0.2 port pending |
 | [Rust](./rust) | `framequery` | `cargo add framequery` | 0.1 — 0.2 port pending |
 | [Ruby](./ruby) | `framequery` | `gem install framequery` | 0.1 — 0.2 port pending |
+| [MCP server](./mcp) | `@framequery/mcp` | `npx -y @framequery/mcp` | 0.1.0 |
 
 Python and TypeScript 0.2 are the reference implementations of [DESIGN.md](./DESIGN.md): the same
 resources, method names, errors, retry, polling and upload behaviour in both. Go, Rust and Ruby still
@@ -52,6 +53,20 @@ Both SDKs also cover URL jobs, batches, resumable uploads straight to cloud stor
 lists, server-rendered SRT/VTT/TXT transcripts, price estimates (no key needed), credits, typed
 errors with stable codes, automatic retries with idempotency keys, and Standard Webhooks
 verification. See each package's README.
+
+## MCP server (Claude Desktop, Claude Code, Cursor)
+
+[`@framequery/mcp`](./mcp) is a Model Context Protocol server built on the TypeScript SDK. It gives
+AI assistants nine tools (`process_video`, `wait_for_job`, `get_job`, `get_transcript`, `get_scenes`,
+`list_jobs`, `get_balance`, `estimate_cost`, `cancel_job`) with paged results, an upload directory
+allowlist and per-session spend, duration and concurrency limits.
+
+```bash
+claude mcp add --env FRAMEQUERY_API_KEY=fq_live_... --transport stdio framequery -- npx -y @framequery/mcp
+```
+
+See [mcp/README.md](./mcp/README.md) for Claude Desktop and Cursor configuration, the tool reference
+and the limits.
 
 ## Specification and tests
 
