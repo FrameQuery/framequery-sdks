@@ -1,0 +1,62 @@
+{
+  "name": "@framequery/mcp",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server for the FrameQuery API: process video from Claude Desktop, Claude Code and Cursor",
+  "type": "module",
+  "bin": {
+    "framequery-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "framequery",
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "cursor",
+    "video",
+    "transcription",
+    "scene-detection"
+  ],
+  "license": "MIT",
+  "homepage": "https://framequery.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/framequery/framequery-sdks.git",
+    "directory": "mcp"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "framequery": "^0.2.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^25.3.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0",
+    "vitest": "^2.1.9"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "framequery-sdks-dev",
+  "private": true,
+  "description": "Local development harness for the npm packages in this repo. Not published.",
+  "workspaces": ["mcp"],
+  "devDependencies": {
+    "framequery": "file:typescript"
+  }
+}
