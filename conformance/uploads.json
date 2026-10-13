@@ -1,0 +1,257 @@
+{
+  "description": "Direct-to-GCS uploads (DESIGN.md section 9). The source has 'file_size' bytes where byte i = (i mod 251). 'source' is 'seekable' (path / seekable file / Blob) or 'stream' (non-seekable, size unknown to the SDK). 'chunk_size' and 'threshold' override the 16 MiB / 32 MiB defaults so the cases stay small. Responses are served in order to whatever request comes next: {status, headers} or {\"network_error\": true}. Each expected request gives method, exact URL, headers that must be present with these values (names case-insensitive), and 'body' = [start, end) byte range of the source ([0, 0] = empty body). No upload request may carry the headers in 'absent_headers'. 'sleeps' are backoff sleeps as {min, max} seconds. 'progress' is the sequence of (bytes_sent, total) callbacks; total is null while a stream's size is unknown. 'target_override' replaces fields of 'target' (null = absent).",
+  "version": 1,
+  "absent_headers": ["Authorization", "X-API-Key", "Idempotency-Key"],
+  "target": {
+    "uploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=put-sig",
+    "resumableUploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig",
+    "uploadHeaders": {
+      "Content-Type": "application/octet-stream",
+      "x-goog-meta-user-id": "u1",
+      "x-goog-meta-job-id": "job1",
+      "x-goog-meta-source": "api",
+      "x-goog-content-length-range": "0,21474836480"
+    }
+  },
+  "session_url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1",
+  "cases": [
+    {
+      "name": "small_file_single_put_with_signed_headers",
+      "source": "seekable",
+      "file_size": 1000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [{ "status": 200, "headers": {} }],
+      "expected_requests": [
+        {
+          "method": "PUT",
+          "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=put-sig",
+          "headers": { "Content-Type": "application/octet-stream", "x-goog-meta-user-id": "u1", "x-goog-meta-job-id": "job1", "x-goog-meta-source": "api", "x-goog-content-length-range": "0,21474836480", "Content-Length": "1000" },
+          "body": [0, 1000]
+        }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[1000, 1000]] }
+    },
+    {
+      "name": "single_put_retried_on_503",
+      "source": "seekable",
+      "file_size": 1000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [{ "status": 503, "headers": {} }, { "status": 200, "headers": {} }],
+      "expected_requests": [
+        { "method": "PUT", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=put-sig", "headers": { "Content-Length": "1000" }, "body": [0, 1000] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=put-sig", "headers": { "Content-Length": "1000" }, "body": [0, 1000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [{ "min": 0.375, "max": 0.5 }], "progress": [[1000, 1000]] }
+    },
+    {
+      "name": "resumable_three_chunks",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "status": 308, "headers": { "Range": "bytes=0-1535" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        {
+          "method": "POST",
+          "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig",
+          "headers": { "Content-Type": "application/octet-stream", "x-goog-meta-user-id": "u1", "x-goog-meta-job-id": "job1", "x-goog-meta-source": "api", "x-goog-content-length-range": "0,21474836480", "x-goog-resumable": "start" },
+          "body": [0, 0]
+        },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/2000", "Content-Length": "768" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1535/2000", "Content-Length": "768" }, "body": [768, 1536] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 1536-1999/2000", "Content-Length": "464" }, "body": [1536, 2000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[768, 2000], [1536, 2000], [2000, 2000]] }
+    },
+    {
+      "name": "resumable_partial_persist_resends_from_range_end",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-499" } },
+        { "status": 308, "headers": { "Range": "bytes=0-1267" } },
+        { "status": 201, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/2000" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 500-1267/2000" }, "body": [500, 1268] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 1268-1999/2000" }, "body": [1268, 2000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[500, 2000], [1268, 2000], [2000, 2000]] }
+    },
+    {
+      "name": "resumable_503_then_status_query_then_resume",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "status": 503, "headers": {} },
+        { "status": 308, "headers": { "Range": "bytes=0-1023" } },
+        { "status": 308, "headers": { "Range": "bytes=0-1791" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/2000" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1535/2000" }, "body": [768, 1536] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes */2000" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 1024-1791/2000" }, "body": [1024, 1792] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 1792-1999/2000" }, "body": [1792, 2000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [{ "min": 0.375, "max": 0.5 }], "progress": [[768, 2000], [1024, 2000], [1792, 2000], [2000, 2000]] }
+    },
+    {
+      "name": "resumable_network_error_resends_whole_chunk_when_nothing_persisted",
+      "source": "seekable",
+      "file_size": 1500,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "network_error": true },
+        { "status": 308, "headers": {} },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/1500" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes */1500" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/1500" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1499/1500" }, "body": [768, 1500] }
+      ],
+      "expected": { "result": "ok", "sleeps": [{ "min": 0.375, "max": 0.5 }], "progress": [[768, 1500], [1500, 1500]] }
+    },
+    {
+      "name": "status_query_reports_upload_already_complete",
+      "source": "seekable",
+      "file_size": 1500,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "network_error": true },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/1500" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1499/1500" }, "body": [768, 1500] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes */1500" }, "body": [0, 0] }
+      ],
+      "expected": { "result": "ok", "sleeps": [{ "min": 0.375, "max": 0.5 }], "progress": [[768, 1500], [1500, 1500]] }
+    },
+    {
+      "name": "no_resumable_url_falls_back_to_single_put",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "target_override": { "resumableUploadUrl": null },
+      "responses": [{ "status": 200, "headers": {} }],
+      "expected_requests": [
+        { "method": "PUT", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=put-sig", "headers": { "Content-Type": "application/octet-stream", "x-goog-meta-job-id": "job1", "Content-Length": "2000" }, "body": [0, 2000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[2000, 2000]] }
+    },
+    {
+      "name": "session_start_forbidden_is_upload_error",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [{ "status": 403, "headers": {} }],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] }
+      ],
+      "expected": { "result": { "error_class": "UploadError", "status": 403 }, "sleeps": [], "progress": [] }
+    },
+    {
+      "name": "chunk_rejected_400_is_upload_error",
+      "source": "seekable",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 400, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/2000" }, "body": [0, 768] }
+      ],
+      "expected": { "result": { "error_class": "UploadError", "status": 400 }, "sleeps": [], "progress": [] }
+    },
+    {
+      "name": "stream_of_unknown_size",
+      "source": "stream",
+      "file_size": 2000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "status": 308, "headers": { "Range": "bytes=0-1535" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start", "Content-Type": "application/octet-stream" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/*" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1535/*" }, "body": [768, 1536] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 1536-1999/2000" }, "body": [1536, 2000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[768, null], [1536, null], [2000, 2000]] }
+    },
+    {
+      "name": "stream_ending_on_chunk_boundary_sends_total_with_last_chunk",
+      "source": "stream",
+      "file_size": 1536,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-767" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/*" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 768-1535/1536" }, "body": [768, 1536] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[768, null], [1536, 1536]] }
+    },
+    {
+      "name": "stream_partial_persist_resends_from_buffer",
+      "source": "stream",
+      "file_size": 1000,
+      "chunk_size": 768,
+      "threshold": 1024,
+      "responses": [
+        { "status": 201, "headers": { "Location": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1" } },
+        { "status": 308, "headers": { "Range": "bytes=0-511" } },
+        { "status": 200, "headers": {} }
+      ],
+      "expected_requests": [
+        { "method": "POST", "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job1/source.mp4?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Signature=post-sig", "headers": { "x-goog-resumable": "start" }, "body": [0, 0] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 0-767/*" }, "body": [0, 768] },
+        { "method": "PUT", "url": "https://storage.googleapis.com/upload/storage/v1/b/fq-api-ingest-raw/o?uploadType=resumable&upload_id=session-1", "headers": { "Content-Range": "bytes 512-999/1000" }, "body": [512, 1000] }
+      ],
+      "expected": { "result": "ok", "sleeps": [], "progress": [[512, null], [1000, 1000]] }
+    }
+  ]
+}

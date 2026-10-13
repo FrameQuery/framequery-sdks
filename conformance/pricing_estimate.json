@@ -1,0 +1,113 @@
+{
+  "description": "GET /pricing and GET /pricing/estimate (keyless; DESIGN.md sections 2 and 3). 'args' are the SDK call arguments (snake_case; the estimate's processing_mode maps to the `mode` query parameter). 'expected_query' is the exact query string map the SDK must send (values as strings; keys not listed must be absent). Both endpoints are keyless: the SDK must not send Authorization (assert 'auth': false) and must work on a client with no API key. Response numbers follow the owner-approved price table (plan section 4): standard vision 115, transcript 35 per track, volume 80/20; RAW 165/85, volume 130/70; 30 s minimum; volume beyond 1,800,000 s per UTC month; the job total is ceiled to a whole cent once. The SDK never computes prices itself; 'check' restates the arithmetic for readers.",
+  "version": 1,
+  "pricing": {
+    "auth": false,
+    "response": {
+      "data": {
+        "currency": "USD",
+        "unit": "footage_hour",
+        "standard": { "visionCentsPerHour": 115, "transcriptCentsPerHour": 35, "volumeVisionCentsPerHour": 80, "volumeTranscriptCentsPerHour": 20, "allCentsPerHour": 150, "volumeAllCentsPerHour": 100 },
+        "raw": { "visionCentsPerHour": 165, "transcriptCentsPerHour": 85, "volumeVisionCentsPerHour": 130, "volumeTranscriptCentsPerHour": 70, "allCentsPerHour": 250, "volumeAllCentsPerHour": 200 },
+        "volumeThresholdSeconds": 1800000,
+        "minBillableSeconds": 30,
+        "rounding": "Per-second billing; the job total is rounded up to a whole cent once."
+      },
+      "requestId": "req_pricing"
+    },
+    "expected": {
+      "currency": "USD",
+      "unit": "footage_hour",
+      "standard": { "vision_cents_per_hour": 115, "transcript_cents_per_hour": 35, "volume_vision_cents_per_hour": 80, "volume_transcript_cents_per_hour": 20, "all_cents_per_hour": 150, "volume_all_cents_per_hour": 100 },
+      "raw": { "vision_cents_per_hour": 165, "transcript_cents_per_hour": 85, "volume_vision_cents_per_hour": 130, "volume_transcript_cents_per_hour": 70, "all_cents_per_hour": 250, "volume_all_cents_per_hour": 200 },
+      "volume_threshold_seconds": 1800000,
+      "min_billable_seconds": 30,
+      "rounding": "Per-second billing; the job total is rounded up to a whole cent once.",
+      "request_id": "req_pricing"
+    }
+  },
+  "estimates": [
+    {
+      "name": "one_hour_all_standard",
+      "args": { "duration_seconds": 3600 },
+      "expected_query": { "durationSeconds": "3600" },
+      "response": { "data": { "cents": 150, "usd": 1.5, "currency": "USD", "billableSeconds": 3600, "durationSeconds": 3600, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e1" },
+      "expected": { "cents": 150, "usd": 1.5, "currency": "USD", "billable_seconds": 3600, "duration_seconds": 3600, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e1" },
+      "check": "3600 s x 150 c/h = 150 c"
+    },
+    {
+      "name": "two_minute_clip",
+      "args": { "duration_seconds": 120, "processing_mode": "all", "tier": "standard" },
+      "expected_query": { "durationSeconds": "120", "mode": "all", "tier": "standard" },
+      "response": { "data": { "cents": 5, "usd": 0.05, "currency": "USD", "billableSeconds": 120, "durationSeconds": 120, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e2" },
+      "expected": { "cents": 5, "usd": 0.05, "currency": "USD", "billable_seconds": 120, "duration_seconds": 120, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e2" },
+      "check": "120 s x 150 c/h = 5 c"
+    },
+    {
+      "name": "fractional_duration_rounds_up",
+      "args": { "duration_seconds": 2699.2 },
+      "expected_query": { "durationSeconds": "2699.2" },
+      "response": { "data": { "cents": 113, "usd": 1.13, "currency": "USD", "billableSeconds": 2700, "durationSeconds": 2699.2, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e3" },
+      "expected": { "cents": 113, "usd": 1.13, "currency": "USD", "billable_seconds": 2700, "duration_seconds": 2699.2, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e3" },
+      "check": "ceil(2699.2) = 2700 s x 150 c/h = 112.5 -> 113 c"
+    },
+    {
+      "name": "minimum_billable_seconds",
+      "args": { "duration_seconds": 10 },
+      "expected_query": { "durationSeconds": "10" },
+      "response": { "data": { "cents": 2, "usd": 0.02, "currency": "USD", "billableSeconds": 30, "durationSeconds": 10, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e4" },
+      "expected": { "cents": 2, "usd": 0.02, "currency": "USD", "billable_seconds": 30, "duration_seconds": 10, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e4" },
+      "check": "max(10, 30) = 30 s x 150 c/h = 1.25 -> 2 c"
+    },
+    {
+      "name": "four_audio_tracks",
+      "args": { "duration_seconds": 3600, "audio_tracks": 4 },
+      "expected_query": { "durationSeconds": "3600", "audioTracks": "4" },
+      "response": { "data": { "cents": 255, "usd": 2.55, "currency": "USD", "billableSeconds": 3600, "durationSeconds": 3600, "tier": "standard", "mode": "all", "audioTracks": 4, "priorUsageSeconds": 0 }, "requestId": "req_e5" },
+      "expected": { "cents": 255, "usd": 2.55, "currency": "USD", "billable_seconds": 3600, "duration_seconds": 3600, "tier": "standard", "mode": "all", "audio_tracks": 4, "prior_usage_seconds": 0, "request_id": "req_e5" },
+      "check": "1 h x (115 + 4 x 35) = 255 c"
+    },
+    {
+      "name": "transcript_only_ten_hours",
+      "args": { "duration_seconds": 36000, "processing_mode": "transcript" },
+      "expected_query": { "durationSeconds": "36000", "mode": "transcript" },
+      "response": { "data": { "cents": 350, "usd": 3.5, "currency": "USD", "billableSeconds": 36000, "durationSeconds": 36000, "tier": "standard", "mode": "transcript", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e6" },
+      "expected": { "cents": 350, "usd": 3.5, "currency": "USD", "billable_seconds": 36000, "duration_seconds": 36000, "tier": "standard", "mode": "transcript", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e6" },
+      "check": "10 h x 35 c/h = 350 c"
+    },
+    {
+      "name": "camera_raw_one_hour",
+      "args": { "duration_seconds": 3600, "tier": "raw" },
+      "expected_query": { "durationSeconds": "3600", "tier": "raw" },
+      "response": { "data": { "cents": 250, "usd": 2.5, "currency": "USD", "billableSeconds": 3600, "durationSeconds": 3600, "tier": "raw", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 0 }, "requestId": "req_e7" },
+      "expected": { "cents": 250, "usd": 2.5, "currency": "USD", "billable_seconds": 3600, "duration_seconds": 3600, "tier": "raw", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 0, "request_id": "req_e7" },
+      "check": "1 h x (165 + 85) = 250 c"
+    },
+    {
+      "name": "volume_rate_after_threshold",
+      "args": { "duration_seconds": 3600, "prior_usage_seconds": 1800000 },
+      "expected_query": { "durationSeconds": "3600", "priorUsageSeconds": "1800000" },
+      "response": { "data": { "cents": 100, "usd": 1.0, "currency": "USD", "billableSeconds": 3600, "durationSeconds": 3600, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 1800000 }, "requestId": "req_e8" },
+      "expected": { "cents": 100, "usd": 1.0, "currency": "USD", "billable_seconds": 3600, "duration_seconds": 3600, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 1800000, "request_id": "req_e8" },
+      "check": "already past 500 h: 1 h x (80 + 20) = 100 c"
+    },
+    {
+      "name": "straddles_volume_threshold",
+      "args": { "duration_seconds": 3600, "processing_mode": "all", "tier": "standard", "audio_tracks": 1, "prior_usage_seconds": 1798200 },
+      "expected_query": { "durationSeconds": "3600", "mode": "all", "tier": "standard", "audioTracks": "1", "priorUsageSeconds": "1798200" },
+      "response": { "data": { "cents": 125, "usd": 1.25, "currency": "USD", "billableSeconds": 3600, "durationSeconds": 3600, "tier": "standard", "mode": "all", "audioTracks": 1, "priorUsageSeconds": 1798200 }, "requestId": "req_e9" },
+      "expected": { "cents": 125, "usd": 1.25, "currency": "USD", "billable_seconds": 3600, "duration_seconds": 3600, "tier": "standard", "mode": "all", "audio_tracks": 1, "prior_usage_seconds": 1798200, "request_id": "req_e9" },
+      "check": "1800 s at 150 c/h (75) + 1800 s at 100 c/h (50) = 125 c"
+    }
+  ],
+  "errors": [
+    {
+      "name": "duration_out_of_range",
+      "args": { "duration_seconds": 9999999 },
+      "expected_query": { "durationSeconds": "9999999" },
+      "status": 400,
+      "response": { "error": "durationSeconds must be between 0 and 2678400.", "code": "INVALID_REQUEST", "docUrl": "https://framequery.com/docs/errors#INVALID_REQUEST", "param": "durationSeconds", "requestId": "req_e10" },
+      "expected": { "error_class": "InvalidRequestError", "param": "durationSeconds" }
+    }
+  ]
+}

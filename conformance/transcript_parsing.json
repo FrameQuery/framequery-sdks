@@ -1,0 +1,264 @@
+{
+  "description": "GET /jobs/{id}/transcript JSON `data` -> the normalised Transcript (DESIGN.md section 5.1), and GET /jobs/{id}/scenes `data` -> normalised Scenes. Times are floats in seconds. Expected keys are snake_case; TS compares the camelCase equivalents. A null in 'expected' means None/null (absent). The first case is the 0.1 regression: the API sends camelCase startTime/endTime/text and 0.1 read StartTime/EndTime/Text, so every timestamp parsed as 0.0.",
+  "version": 1,
+  "transcripts": [
+    {
+      "name": "single_track_camel_case_regression_0_1",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 2"],
+        "text": "Welcome everyone to today's product reveal. Thanks for having me.",
+        "segments": [
+          { "startTime": 12.4, "endTime": 18.9, "text": "Welcome everyone to today's product reveal.", "speaker": "Speaker 1", "speakerTag": 1 },
+          { "startTime": 19.2, "endTime": 21, "text": "Thanks for having me.", "speaker": "Speaker 2", "speakerTag": 2 }
+        ]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 2"],
+        "text": "Welcome everyone to today's product reveal. Thanks for having me.",
+        "segments": [
+          { "start_time": 12.4, "end_time": 18.9, "text": "Welcome everyone to today's product reveal.", "speaker": "Speaker 1" },
+          { "start_time": 19.2, "end_time": 21.0, "text": "Thanks for having me.", "speaker": "Speaker 2" }
+        ],
+        "tracks": [],
+        "track_index": null,
+        "track_name": null
+      }
+    },
+    {
+      "name": "unattributed_segment_speaker_null",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07",
+        "language": "de",
+        "speakers": ["Speaker 1"],
+        "text": "Guten Tag. Musik.",
+        "segments": [
+          { "startTime": 0, "endTime": 1.5, "text": "Guten Tag.", "speaker": "Speaker 1" },
+          { "startTime": 1.5, "endTime": 4.25, "text": "Musik.", "speaker": null }
+        ]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07",
+        "language": "de",
+        "speakers": ["Speaker 1"],
+        "text": "Guten Tag. Musik.",
+        "segments": [
+          { "start_time": 0.0, "end_time": 1.5, "text": "Guten Tag.", "speaker": "Speaker 1" },
+          { "start_time": 1.5, "end_time": 4.25, "text": "Musik.", "speaker": null }
+        ],
+        "tracks": [],
+        "track_index": null,
+        "track_name": null
+      }
+    },
+    {
+      "name": "speaker_tag_only_falls_back_and_text_is_derived",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a14",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 3"],
+        "segments": [
+          { "startTime": 1, "endTime": 2, "text": "Hello", "speakerTag": 1 },
+          { "startTime": 2, "endTime": 3, "text": "there." , "speakerTag": 3 }
+        ]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a14",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 3"],
+        "text": "Hello there.",
+        "segments": [
+          { "start_time": 1.0, "end_time": 2.0, "text": "Hello", "speaker": "Speaker 1" },
+          { "start_time": 2.0, "end_time": 3.0, "text": "there.", "speaker": "Speaker 3" }
+        ],
+        "tracks": [],
+        "track_index": null,
+        "track_name": null
+      }
+    },
+    {
+      "name": "empty_transcript",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a15",
+        "language": "",
+        "speakers": [],
+        "text": "",
+        "segments": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a15",
+        "language": "",
+        "speakers": [],
+        "text": "",
+        "segments": [],
+        "tracks": [],
+        "track_index": null,
+        "track_name": null
+      }
+    },
+    {
+      "name": "multi_track_without_track_param",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a16",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 2"],
+        "text": "Hi, I'm the host. And I'm the guest.",
+        "segments": [
+          { "startTime": 0.5, "endTime": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" },
+          { "startTime": 2.2, "endTime": 3.9, "text": "And I'm the guest.", "speaker": "Speaker 2" }
+        ],
+        "tracks": [
+          {
+            "trackIndex": 0,
+            "trackName": "Host",
+            "status": "STT_COMPLETED",
+            "language": "en",
+            "speakers": ["Speaker 1"],
+            "text": "Hi, I'm the host.",
+            "segments": [{ "startTime": 0.5, "endTime": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" }]
+          },
+          {
+            "trackIndex": 1,
+            "trackName": "Guest",
+            "status": "STT_FAILED",
+            "speakers": [],
+            "text": "",
+            "segments": [],
+            "errorCode": "TRANSCRIPT_FAILED"
+          }
+        ]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a16",
+        "language": "en",
+        "speakers": ["Speaker 1", "Speaker 2"],
+        "text": "Hi, I'm the host. And I'm the guest.",
+        "segments": [
+          { "start_time": 0.5, "end_time": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" },
+          { "start_time": 2.2, "end_time": 3.9, "text": "And I'm the guest.", "speaker": "Speaker 2" }
+        ],
+        "tracks": [
+          {
+            "track_index": 0,
+            "track_name": "Host",
+            "status": "STT_COMPLETED",
+            "language": "en",
+            "speakers": ["Speaker 1"],
+            "text": "Hi, I'm the host.",
+            "segments": [{ "start_time": 0.5, "end_time": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" }],
+            "error_code": null
+          },
+          {
+            "track_index": 1,
+            "track_name": "Guest",
+            "status": "STT_FAILED",
+            "language": null,
+            "speakers": [],
+            "text": "",
+            "segments": [],
+            "error_code": "TRANSCRIPT_FAILED"
+          }
+        ],
+        "track_index": null,
+        "track_name": null
+      }
+    },
+    {
+      "name": "single_track_selected_with_track_param",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a16",
+        "trackIndex": 0,
+        "trackName": "Host",
+        "language": "en",
+        "speakers": ["Speaker 1"],
+        "text": "Hi, I'm the host.",
+        "segments": [{ "startTime": 0.5, "endTime": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" }]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a16",
+        "language": "en",
+        "speakers": ["Speaker 1"],
+        "text": "Hi, I'm the host.",
+        "segments": [{ "start_time": 0.5, "end_time": 2.0, "text": "Hi, I'm the host.", "speaker": "Speaker 1" }],
+        "tracks": [],
+        "track_index": 0,
+        "track_name": "Host"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "name": "full_scene_shape",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "scenes": [
+          {
+            "index": 0,
+            "startTime": 0,
+            "endTime": 12.467,
+            "description": "A woman in a blue blazer presents a bar chart of quarterly revenue.",
+            "objects": ["person", "bar chart", "projector screen"],
+            "colorPalette": ["#1e3a8a", "#f5f5f4", "#3b82f6"],
+            "shotType": "medium",
+            "shotAngle": "eye-level"
+          },
+          {
+            "index": 1,
+            "startTime": 12.467,
+            "endTime": 45.8,
+            "description": "Close-up of a product on a turntable."
+          }
+        ]
+      },
+      "expected": [
+        {
+          "index": 0,
+          "start_time": 0.0,
+          "end_time": 12.467,
+          "description": "A woman in a blue blazer presents a bar chart of quarterly revenue.",
+          "objects": ["person", "bar chart", "projector screen"],
+          "color_palette": ["#1e3a8a", "#f5f5f4", "#3b82f6"],
+          "shot_type": "medium",
+          "shot_angle": "eye-level"
+        },
+        {
+          "index": 1,
+          "start_time": 12.467,
+          "end_time": 45.8,
+          "description": "Close-up of a product on a turntable.",
+          "objects": [],
+          "color_palette": [],
+          "shot_type": null,
+          "shot_angle": null
+        }
+      ]
+    },
+    {
+      "name": "deprecated_start_ts_end_ts_fallback",
+      "data": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "scenes": [{ "index": 0, "startTs": 3, "endTs": 7.5, "description": "Legacy scene." }]
+      },
+      "expected": [
+        {
+          "index": 0,
+          "start_time": 3.0,
+          "end_time": 7.5,
+          "description": "Legacy scene.",
+          "objects": [],
+          "color_palette": [],
+          "shot_type": null,
+          "shot_angle": null
+        }
+      ]
+    },
+    {
+      "name": "no_scene_cuts",
+      "data": { "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06", "scenes": [] },
+      "expected": []
+    }
+  ]
+}

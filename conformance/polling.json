@@ -1,0 +1,94 @@
+{
+  "description": "jobs.wait() (DESIGN.md section 8). The harness uses a fake clock that starts at 0 and only advances inside sleep(). Each poll is GET /jobs/{job_id} with query include=none and consumes the next entry of 'polls' (a Job `data` object, or {\"status\": <http>, \"headers\", \"body\"} for an error response). 'options' are wait() arguments in seconds (snake_case; TS converts to milliseconds). Expected: 'polls' = GETs made, 'sleeps' = every sleep in seconds (exact), 'progress_calls' = on_progress invocations, 'result' = 'returned' with 'final_state', or an error class (WaitTimeoutError carries the last Job). wait() never raises for failed/cancelled/expired.",
+  "version": 1,
+  "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10",
+  "cases": [
+    {
+      "name": "backoff_without_eta_until_completed",
+      "options": { "timeout": 7200 },
+      "polls": [
+        { "state": "processing", "stages": { "ingest": { "status": "running" } } },
+        { "state": "processing", "stages": { "ingest": { "status": "completed" } } },
+        { "state": "processing" },
+        { "state": "completed" }
+      ],
+      "expected": { "polls": 4, "sleeps": [2, 3, 4.5], "progress_calls": 4, "result": "returned", "final_state": "completed" }
+    },
+    {
+      "name": "already_terminal_returns_immediately",
+      "options": {},
+      "polls": [{ "state": "completed" }],
+      "expected": { "polls": 1, "sleeps": [], "progress_calls": 1, "result": "returned", "final_state": "completed" }
+    },
+    {
+      "name": "failed_is_returned_not_raised",
+      "options": {},
+      "polls": [
+        { "state": "processing" },
+        { "state": "failed", "error": { "code": "VISION_FAILED", "message": "Scene analysis failed.", "stage": "vision" } }
+      ],
+      "expected": { "polls": 2, "sleeps": [2], "progress_calls": 2, "result": "returned", "final_state": "failed" }
+    },
+    {
+      "name": "cancelled_and_expired_are_terminal",
+      "options": {},
+      "polls": [{ "state": "awaiting_upload" }, { "state": "expired" }],
+      "expected": { "polls": 2, "sleeps": [2], "progress_calls": 2, "result": "returned", "final_state": "expired" }
+    },
+    {
+      "name": "eta_drives_interval_clamped_2_to_30",
+      "options": {},
+      "polls": [
+        { "state": "processing", "estimatedCompletionTimeSeconds": 600 },
+        { "state": "processing", "estimatedCompletionTimeSeconds": 12 },
+        { "state": "processing", "estimatedCompletionTimeSeconds": 3 },
+        { "state": "cancelled" }
+      ],
+      "expected": { "polls": 4, "sleeps": [30, 4, 2], "progress_calls": 4, "result": "returned", "final_state": "cancelled" }
+    },
+    {
+      "name": "fixed_poll_interval",
+      "options": { "poll_interval": 5 },
+      "polls": [
+        { "state": "queued", "estimatedCompletionTimeSeconds": 900 },
+        { "state": "processing" },
+        { "state": "completed" }
+      ],
+      "expected": { "polls": 3, "sleeps": [5, 5], "progress_calls": 3, "result": "returned", "final_state": "completed" }
+    },
+    {
+      "name": "backoff_caps_at_30",
+      "options": {},
+      "polls": [
+        { "state": "processing" }, { "state": "processing" }, { "state": "processing" }, { "state": "processing" },
+        { "state": "processing" }, { "state": "processing" }, { "state": "processing" }, { "state": "processing" },
+        { "state": "processing" }, { "state": "completed" }
+      ],
+      "expected": { "polls": 10, "sleeps": [2, 3, 4.5, 6.75, 10.125, 15.1875, 22.78125, 30, 30], "progress_calls": 10, "result": "returned", "final_state": "completed" }
+    },
+    {
+      "name": "deadline_never_overslept_then_timeout",
+      "options": { "timeout": 5 },
+      "polls": [{ "state": "processing" }, { "state": "processing" }, { "state": "processing" }],
+      "expected": { "polls": 3, "sleeps": [2, 3], "progress_calls": 3, "result": { "error_class": "WaitTimeoutError", "last_state": "processing" } }
+    },
+    {
+      "name": "deadline_truncates_last_sleep",
+      "options": { "timeout": 4, "poll_interval": 3 },
+      "polls": [{ "state": "processing" }, { "state": "processing" }, { "state": "processing" }],
+      "expected": { "polls": 3, "sleeps": [3, 1], "progress_calls": 3, "result": { "error_class": "WaitTimeoutError", "last_state": "processing" } }
+    },
+    {
+      "name": "unknown_state_keeps_polling",
+      "options": {},
+      "polls": [{ "state": "paused" }, { "state": "completed" }],
+      "expected": { "polls": 2, "sleeps": [2], "progress_calls": 2, "result": "returned", "final_state": "completed" }
+    },
+    {
+      "name": "not_found_raises",
+      "options": {},
+      "polls": [{ "status": 404, "headers": {}, "body": { "error": "Not found.", "code": "NOT_FOUND" } }],
+      "expected": { "polls": 1, "sleeps": [], "progress_calls": 0, "result": { "error_class": "NotFoundError" } }
+    }
+  ]
+}

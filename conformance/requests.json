@@ -1,0 +1,247 @@
+{
+  "description": "One SDK call per case ('operation' + snake_case 'args') -> the exact HTTP request, then the canned response -> the parsed result. Paths are relative to the base URL. 'query' is exact (values as strings; unlisted keys must be absent). 'body' is exact JSON excluding idempotencyKey, or null for no body. 'auth': true = Authorization: Bearer <key>; false = no Authorization header. 'idempotency': 'auto' = header Idempotency-Key and body idempotencyKey are equal UUIDv4 strings; 'explicit' = both equal 'idempotency_key'; 'none' = neither present. 'response' is {status, headers, body} (body = JSON or text). 'expected_result' lists fields (snake_case, nested) that the parsed result must match; for a text result it is {\"text\": ...}. Map keys (metadata, headers, links) are never case-converted.",
+  "version": 1,
+  "api_key": "fq_live_test_0000000000000000",
+  "base_url": "https://api.framequery.test/v1/api",
+  "cases": [
+    {
+      "name": "jobs_get_sends_include_none_by_default",
+      "operation": "jobs.get",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "query": { "include": "none" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "state": "processing", "status": "PROCESSING", "processingMode": "all", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "completed" }, "vision": { "status": "running" }, "transcript": { "status": "pending" } }, "metadata": { "assetId": "A1" }, "statusHistory": [] }, "requestId": "req_get" } },
+      "expected_result": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "state": "processing", "metadata": { "assetId": "A1" }, "request_id": "req_get", "is_terminal": false }
+    },
+    {
+      "name": "jobs_get_with_include",
+      "operation": "jobs.get",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "include": "scenes,transcript" },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "query": { "include": "scenes,transcript" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "state": "completed", "status": "VISION_COMPLETED", "processingMode": "all", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "completed" }, "vision": { "status": "completed" }, "transcript": { "status": "completed" } }, "metadata": {}, "processedData": { "length": 12.5, "scenes": [] }, "statusHistory": [] }, "requestId": "req_get2" } },
+      "expected_result": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "state": "completed", "is_terminal": true, "is_complete": true }
+    },
+    {
+      "name": "jobs_cancel_is_post_without_body_or_idempotency_key",
+      "operation": "jobs.cancel",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" },
+      "request": { "method": "POST", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10/cancel", "query": {}, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "state": "cancelled", "status": "CANCELLED", "processingMode": "all", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "completed" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } }, "metadata": {}, "statusHistory": [] }, "requestId": "req_cancel" } },
+      "expected_result": { "state": "cancelled", "is_terminal": true, "request_id": "req_cancel" }
+    },
+    {
+      "name": "create_from_url_minimal_gets_auto_idempotency_key",
+      "operation": "jobs.create_from_url",
+      "args": { "url": "https://cdn.example.com/keynote.mp4" },
+      "request": { "method": "POST", "path": "/jobs/from-url", "query": {}, "body": { "url": "https://cdn.example.com/keynote.mp4" }, "auth": true, "idempotency": "auto" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "1a2b3c4d-0000-4000-8000-000000000001", "state": "queued", "status": "PENDING_FETCH", "processingMode": "all", "format": { "tier": "standard", "extension": "mp4" }, "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } }, "metadata": {}, "links": { "self": "https://api.framequery.com/v1/api/jobs/1a2b3c4d-0000-4000-8000-000000000001" }, "statusHistory": [] }, "requestId": "req_url" } },
+      "expected_result": { "job_id": "1a2b3c4d-0000-4000-8000-000000000001", "state": "queued", "links": { "self": "https://api.framequery.com/v1/api/jobs/1a2b3c4d-0000-4000-8000-000000000001" } }
+    },
+    {
+      "name": "create_from_url_all_options_wire_names",
+      "operation": "jobs.create_from_url",
+      "args": {
+        "url": "https://drive.example.com/file/abc",
+        "file_name": "interview.mov",
+        "download_token": "dl-token-test",
+        "provider": "gdrive",
+        "processing_mode": "vision",
+        "callback_url": "https://hooks.example.com/framequery",
+        "metadata": { "assetId": "A003_C008", "project": "spring-promo" },
+        "audio_tracks": [
+          { "url": "https://cdn.example.com/lav1.wav", "label": "Host", "sync_mode": "offset", "offset_ms": -1500, "per_channel_transcription": true, "channels": [0, 1], "download_token": "dl-audio-test" }
+        ],
+        "idempotency_key": "client-key-42"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/jobs/from-url",
+        "query": {},
+        "body": {
+          "url": "https://drive.example.com/file/abc",
+          "fileName": "interview.mov",
+          "downloadToken": "dl-token-test",
+          "provider": "gdrive",
+          "processingMode": "vision",
+          "callbackUrl": "https://hooks.example.com/framequery",
+          "metadata": { "assetId": "A003_C008", "project": "spring-promo" },
+          "audioTracks": [
+            { "url": "https://cdn.example.com/lav1.wav", "label": "Host", "syncMode": "offset", "offsetMs": -1500, "perChannelTranscription": true, "channels": [0, 1], "downloadToken": "dl-audio-test" }
+          ]
+        },
+        "auth": true,
+        "idempotency": "explicit",
+        "idempotency_key": "client-key-42"
+      },
+      "response": { "status": 200, "headers": { "Idempotent-Replayed": "true" }, "body": { "data": { "jobId": "1a2b3c4d-0000-4000-8000-000000000002", "state": "queued", "status": "PENDING_FETCH", "processingMode": "vision", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "skipped" } }, "metadata": { "assetId": "A003_C008", "project": "spring-promo" }, "audioTrackCount": 1, "audioTrackNames": ["Host"], "statusHistory": [] }, "requestId": "req_url2" } },
+      "expected_result": { "processing_mode": "vision", "metadata": { "assetId": "A003_C008", "project": "spring-promo" }, "audio_track_count": 1, "audio_track_names": ["Host"] }
+    },
+    {
+      "name": "create_upload_returns_signed_upload_target",
+      "operation": "jobs.create_upload",
+      "args": { "file_name": "podcast.wav", "file_size_bytes": 52428800, "processing_mode": "transcript", "metadata": { "episode": "42" } },
+      "request": { "method": "POST", "path": "/jobs", "query": {}, "body": { "fileName": "podcast.wav", "fileSizeBytes": 52428800, "processingMode": "transcript", "metadata": { "episode": "42" } }, "auth": true, "idempotency": "auto" },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": {
+            "jobId": "1a2b3c4d-0000-4000-8000-000000000003",
+            "state": "awaiting_upload",
+            "status": "PENDING_UPLOAD",
+            "processingMode": "transcript",
+            "format": { "tier": "standard", "extension": "wav" },
+            "stages": { "ingest": { "status": "pending" }, "vision": { "status": "skipped" }, "transcript": { "status": "pending" } },
+            "metadata": { "episode": "42" },
+            "statusHistory": [],
+            "uploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=put-sig",
+            "resumableUploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=post-sig",
+            "uploadMethod": "PUT",
+            "uploadHeaders": { "Content-Type": "application/octet-stream", "x-goog-meta-job-id": "job3", "x-goog-content-length-range": "0,21474836480" },
+            "expiresInSeconds": 3600,
+            "maxUploadBytes": 21474836480
+          },
+          "requestId": "req_upload"
+        }
+      },
+      "expected_result": {
+        "job_id": "1a2b3c4d-0000-4000-8000-000000000003",
+        "state": "awaiting_upload",
+        "upload": {
+          "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=put-sig",
+          "method": "PUT",
+          "resumable_url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=post-sig",
+          "headers": { "Content-Type": "application/octet-stream", "x-goog-meta-job-id": "job3", "x-goog-content-length-range": "0,21474836480" },
+          "expires_in_seconds": 3600,
+          "max_upload_bytes": 21474836480
+        }
+      }
+    },
+    {
+      "name": "transcript_json_sends_no_format",
+      "operation": "jobs.transcript",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10/transcript", "query": {}, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "language": "en", "speakers": ["Speaker 1"], "text": "Hello world.", "segments": [{ "startTime": 0.5, "endTime": 1.25, "text": "Hello world.", "speaker": "Speaker 1" }] }, "requestId": "req_tr" } },
+      "expected_result": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "text": "Hello world.", "request_id": "req_tr", "segments": [{ "start_time": 0.5, "end_time": 1.25, "text": "Hello world.", "speaker": "Speaker 1" }] }
+    },
+    {
+      "name": "transcript_srt_export_returns_text",
+      "operation": "jobs.transcript",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "format": "srt", "track": 1 },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10/transcript", "query": { "format": "srt", "track": "1" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": { "Content-Type": "text/plain; charset=utf-8", "Content-Disposition": "attachment; filename=\"0b5e6c1e.srt\"" }, "body": "1\n00:00:00,500 --> 00:00:01,250\nSpeaker 1: Hello world.\n" },
+      "expected_result": { "text": "1\n00:00:00,500 --> 00:00:01,250\nSpeaker 1: Hello world.\n" }
+    },
+    {
+      "name": "transcript_vtt_export_returns_text",
+      "operation": "jobs.transcript",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "format": "vtt" },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10/transcript", "query": { "format": "vtt" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": { "Content-Type": "text/vtt; charset=utf-8" }, "body": "WEBVTT\n\n00:00:00.500 --> 00:00:01.250\n<v Speaker 1>Hello world.\n" },
+      "expected_result": { "text": "WEBVTT\n\n00:00:00.500 --> 00:00:01.250\n<v Speaker 1>Hello world.\n" }
+    },
+    {
+      "name": "scenes",
+      "operation": "jobs.scenes",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" },
+      "request": { "method": "GET", "path": "/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10/scenes", "query": {}, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "scenes": [{ "index": 0, "startTime": 0, "endTime": 4.2, "description": "Title card.", "shotType": "wide" }] }, "requestId": "req_sc" } },
+      "expected_result": { "scenes": [{ "index": 0, "start_time": 0.0, "end_time": 4.2, "description": "Title card.", "shot_type": "wide", "objects": [] }] }
+    },
+    {
+      "name": "list_sends_state_and_limit",
+      "operation": "jobs.list",
+      "args": { "state": "completed", "limit": 10 },
+      "request": { "method": "GET", "path": "/jobs", "query": { "state": "completed", "limit": "10" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": [{ "jobId": "j1", "state": "completed", "status": "VISION_COMPLETED", "processingMode": "all", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "completed" }, "vision": { "status": "completed" }, "transcript": { "status": "completed" } }, "metadata": {} }], "hasMore": false, "nextCursor": null, "requestId": "req_list" } },
+      "expected_result": { "has_more": false, "next_cursor": null, "request_id": "req_list" }
+    },
+    {
+      "name": "quota",
+      "operation": "quota.get",
+      "args": {},
+      "request": { "method": "GET", "path": "/quota", "query": {}, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "api": { "available": true, "balanceCents": 5000, "heldCents": 180, "availableCents": 4820, "payAsYouGo": false, "monthUsageSeconds": 44640, "tier": "standard", "volumeThresholdSeconds": 1800000 }, "currentPlan": "free" }, "requestId": "req_quota" } },
+      "expected_result": { "api": { "available": true, "balance_cents": 5000, "held_cents": 180, "available_cents": 4820, "pay_as_you_go": false, "month_usage_seconds": 44640, "tier": "standard", "volume_threshold_seconds": 1800000 }, "request_id": "req_quota" }
+    },
+    {
+      "name": "quota_unavailable",
+      "operation": "quota.get",
+      "args": {},
+      "request": { "method": "GET", "path": "/quota", "query": {}, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "api": { "available": false, "volumeThresholdSeconds": 1800000 } }, "requestId": "req_quota2" } },
+      "expected_result": { "api": { "available": false, "balance_cents": null, "available_cents": null, "volume_threshold_seconds": 1800000 } }
+    },
+    {
+      "name": "formats_are_keyless",
+      "operation": "formats.list",
+      "args": {},
+      "request": { "method": "GET", "path": "/formats", "query": {}, "body": null, "auth": false, "idempotency": "none" },
+      "response": { "status": 200, "headers": { "Cache-Control": "public, max-age=300" }, "body": { "data": { "standard": ["mp4", "mov", "mkv"], "audioOnly": ["mp3", "wav"], "raw": { "r3d": true, "braw": false, "arri": false }, "rawExtensions": { "r3d": "r3d", "nev": "r3d" }, "blocked": ["exe"], "unknownExtensions": "accepted", "limits": { "standardMaxBytes": 21474836480, "rawMaxBytes": 107374182400, "maxDurationSec": 43200, "uploadUrlExpirySeconds": 3600 } }, "requestId": "req_fmt" } },
+      "expected_result": { "standard": ["mp4", "mov", "mkv"], "audio_only": ["mp3", "wav"], "raw": { "r3d": true, "braw": false, "arri": false }, "blocked": ["exe"], "unknown_extensions": "accepted", "limits": { "standard_max_bytes": 21474836480, "raw_max_bytes": 107374182400, "max_duration_sec": 43200, "upload_url_expiry_seconds": 3600 } }
+    },
+    {
+      "name": "batch_create_wire_names_and_failed_item",
+      "operation": "batches.create",
+      "args": {
+        "clips": [
+          { "source_url": "https://cdn.example.com/a.mp4", "file_name": "a.mp4", "metadata": { "clip": "a" } },
+          { "source_url": "https://cdn.example.com/b.mp4", "download_token": "dl-b", "provider": "dropbox" }
+        ],
+        "mode": "independent",
+        "processing_mode": "all",
+        "callback_url": "https://hooks.example.com/fq",
+        "metadata": { "project": "spring-promo" }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/jobs/batch",
+        "query": {},
+        "body": {
+          "clips": [
+            { "sourceUrl": "https://cdn.example.com/a.mp4", "fileName": "a.mp4", "metadata": { "clip": "a" } },
+            { "sourceUrl": "https://cdn.example.com/b.mp4", "downloadToken": "dl-b", "provider": "dropbox" }
+          ],
+          "mode": "independent",
+          "processingMode": "all",
+          "callbackUrl": "https://hooks.example.com/fq",
+          "metadata": { "project": "spring-promo" }
+        },
+        "auth": true,
+        "idempotency": "auto"
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": {
+            "batchId": "7f1d2c3b-0000-4000-8000-000000000001",
+            "mode": "independent",
+            "jobs": [
+              { "index": 0, "jobId": "1a2b3c4d-0000-4000-8000-00000000000a", "state": "queued", "status": "PENDING_FETCH", "processingMode": "all", "format": { "tier": "standard" }, "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } }, "metadata": { "project": "spring-promo", "clip": "a" }, "batchId": "7f1d2c3b-0000-4000-8000-000000000001", "statusHistory": [] },
+              { "index": 1, "state": "failed", "status": "FAILED_FETCH", "error": { "code": "INTERNAL_ERROR", "message": "An internal error occurred. Retry later or contact support with the requestId." } }
+            ]
+          },
+          "requestId": "req_batch"
+        }
+      },
+      "expected_result": { "batch_id": "7f1d2c3b-0000-4000-8000-000000000001", "mode": "independent", "request_id": "req_batch", "jobs": [ { "index": 0, "job_id": "1a2b3c4d-0000-4000-8000-00000000000a", "state": "queued", "metadata": { "project": "spring-promo", "clip": "a" } }, { "index": 1, "job_id": "", "state": "failed", "is_terminal": true } ] }
+    },
+    {
+      "name": "webhook_deliveries_filtered_by_job",
+      "operation": "webhooks.list_deliveries",
+      "args": { "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" },
+      "request": { "method": "GET", "path": "/webhooks/deliveries", "query": { "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10" }, "body": null, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": [{ "id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10:job.completed", "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "eventType": "job.completed", "urlHost": "hooks.example.com", "status": "delivered", "attempts": 2, "lastStatus": 200, "disabled": false, "deliveredAt": "2026-10-13T14:10:00Z", "createdAt": "2026-10-13T14:09:40Z" }], "requestId": "req_del" } },
+      "expected_result": { "deliveries": [{ "id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10:job.completed", "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10", "event_type": "job.completed", "url_host": "hooks.example.com", "status": "delivered", "attempts": 2, "last_status": 200, "last_error": null, "disabled": false }] }
+    },
+    {
+      "name": "webhook_send_test",
+      "operation": "webhooks.send_test",
+      "args": { "url": "https://hooks.example.com/framequery" },
+      "request": { "method": "POST", "path": "/webhooks/test", "query": {}, "body": { "url": "https://hooks.example.com/framequery" }, "auth": true, "idempotency": "none" },
+      "response": { "status": 200, "headers": {}, "body": { "data": { "delivered": false, "statusCode": 503, "latencyMs": 412, "error": "http_5xx: 503" }, "requestId": "req_test" } },
+      "expected_result": { "delivered": false, "status_code": 503, "latency_ms": 412, "error": "http_5xx: 503" }
+    }
+  ]
+}

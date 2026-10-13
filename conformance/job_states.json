@@ -1,0 +1,449 @@
+{
+  "description": "Job objects as returned by GET /jobs/{id}, list items and create responses -> the normalised fields every SDK must expose. See DESIGN.md section 5.1. 'known_state' is false when the SDK must keep the raw string (an Unknown variant in typed-enum languages). Missing stages normalise to status \"\". metadata/links are always maps.",
+  "version": 1,
+  "known_states": ["queued", "awaiting_upload", "processing", "completed", "failed", "cancelled", "expired"],
+  "terminal_states": ["completed", "failed", "cancelled", "expired"],
+  "cases": [
+    {
+      "name": "queued_url_job",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01",
+        "state": "queued",
+        "status": "PENDING_FETCH",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp4" },
+        "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } },
+        "metadata": {},
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01/transcript",
+          "scenes": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01/scenes",
+          "cancel": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01/cancel"
+        },
+        "originalFilename": "keynote.mp4",
+        "source": "url",
+        "createdAt": "2026-10-13T14:00:00Z",
+        "updatedAt": "2026-10-13T14:00:00Z",
+        "statusHistory": [{ "status": "PENDING_FETCH", "timestamp": "2026-10-13T14:00:00Z" }]
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a01",
+        "state": "queued",
+        "known_state": true,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PENDING_FETCH",
+        "processing_mode": "all",
+        "stages": { "ingest": "pending", "vision": "pending", "transcript": "pending" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": ["cancel", "scenes", "self", "transcript"],
+        "billing": null
+      }
+    },
+    {
+      "name": "awaiting_upload",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a02",
+        "state": "awaiting_upload",
+        "status": "PENDING_UPLOAD",
+        "processingMode": "transcript",
+        "format": { "tier": "standard", "extension": "wav" },
+        "stages": { "ingest": { "status": "pending" }, "vision": { "status": "skipped" }, "transcript": { "status": "pending" } },
+        "metadata": { "assetId": "A003_C008", "project": "spring-promo" },
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a02",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a02/transcript",
+          "cancel": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a02/cancel"
+        },
+        "originalFilename": "podcast.wav",
+        "source": "api",
+        "createdAt": "2026-10-13T14:00:00Z",
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a02",
+        "state": "awaiting_upload",
+        "known_state": true,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PENDING_UPLOAD",
+        "processing_mode": "transcript",
+        "stages": { "ingest": "pending", "vision": "skipped", "transcript": "pending" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": { "assetId": "A003_C008", "project": "spring-promo" },
+        "link_keys": ["cancel", "self", "transcript"],
+        "billing": null
+      }
+    },
+    {
+      "name": "legacy_uploading_alias",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a03",
+        "state": "uploading",
+        "status": "PENDING_UPLOAD",
+        "processingMode": "all",
+        "format": { "tier": "standard" },
+        "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } },
+        "metadata": {},
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a03",
+        "state": "awaiting_upload",
+        "known_state": true,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PENDING_UPLOAD",
+        "processing_mode": "all",
+        "stages": { "ingest": "pending", "vision": "pending", "transcript": "pending" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": [],
+        "billing": null
+      }
+    },
+    {
+      "name": "processing_vision_running",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04",
+        "state": "processing",
+        "status": "PROCESSING",
+        "processingMode": "all",
+        "format": { "tier": "standard", "container": "mov,mp4,m4a,3gp,3g2,mj2", "extension": "mov" },
+        "stages": {
+          "ingest": { "status": "completed", "startedAt": "2026-10-13T14:01:00Z", "completedAt": "2026-10-13T14:02:10Z" },
+          "vision": { "status": "running", "startedAt": "2026-10-13T14:02:11Z" },
+          "transcript": { "status": "running", "startedAt": "2026-10-13T14:02:11Z" }
+        },
+        "metadata": { "assetId": "A001" },
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04/transcript",
+          "scenes": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04/scenes",
+          "cancel": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04/cancel"
+        },
+        "durationSeconds": 1847.5,
+        "billing": { "tier": "standard", "currency": "USD", "billableSeconds": 1848, "estimatedCents": 77 },
+        "estimatedCompletionTimeSeconds": 240,
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a04",
+        "state": "processing",
+        "known_state": true,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PROCESSING",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "running", "transcript": "running" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": { "assetId": "A001" },
+        "link_keys": ["cancel", "scenes", "self", "transcript"],
+        "billing": { "tier": "standard", "currency": "USD", "billable_seconds": 1848, "estimated_cents": 77, "charged_cents": null },
+        "duration_seconds": 1847.5,
+        "estimated_completion_time_seconds": 240
+      }
+    },
+    {
+      "name": "processing_with_transcript_already_completed",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a05",
+        "state": "processing",
+        "status": "STT_COMPLETED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp4" },
+        "stages": {
+          "ingest": { "status": "completed" },
+          "vision": { "status": "running" },
+          "transcript": { "status": "completed", "completedAt": "2026-10-13T14:05:00Z" }
+        },
+        "metadata": {},
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a05",
+        "state": "processing",
+        "known_state": true,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "STT_COMPLETED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "running", "transcript": "completed" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": [],
+        "billing": null
+      }
+    },
+    {
+      "name": "completed_all_stages",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "state": "completed",
+        "status": "VISION_COMPLETED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "container": "matroska,webm", "extension": "mkv" },
+        "stages": {
+          "ingest": { "status": "completed" },
+          "vision": { "status": "completed" },
+          "transcript": { "status": "completed" }
+        },
+        "metadata": { "assetId": "A003_C008" },
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06/transcript",
+          "scenes": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06/scenes"
+        },
+        "durationSeconds": 1847.5,
+        "billing": { "tier": "standard", "currency": "USD", "billableSeconds": 1848, "estimatedCents": 77, "chargedCents": 77 },
+        "createdAt": "2026-10-13T14:00:00Z",
+        "completedAt": "2026-10-13T14:09:30Z",
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a06",
+        "state": "completed",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": true,
+        "status": "VISION_COMPLETED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "completed", "transcript": "completed" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": { "assetId": "A003_C008" },
+        "link_keys": ["scenes", "self", "transcript"],
+        "billing": { "tier": "standard", "currency": "USD", "billable_seconds": 1848, "estimated_cents": 77, "charged_cents": 77 },
+        "duration_seconds": 1847.5
+      }
+    },
+    {
+      "name": "completed_audio_only_vision_skipped",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07",
+        "state": "completed",
+        "status": "STT_COMPLETED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp3" },
+        "stages": {
+          "ingest": { "status": "completed" },
+          "vision": { "status": "skipped" },
+          "transcript": { "status": "completed" }
+        },
+        "metadata": {},
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07/transcript"
+        },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a07",
+        "state": "completed",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": true,
+        "status": "STT_COMPLETED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "skipped", "transcript": "completed" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": ["self", "transcript"],
+        "billing": null
+      }
+    },
+    {
+      "name": "failed_vision_with_partial_transcript",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a08",
+        "state": "failed",
+        "status": "VISION_FAILED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp4" },
+        "stages": {
+          "ingest": { "status": "completed" },
+          "vision": { "status": "failed", "error": { "code": "VISION_FAILED", "message": "Scene analysis failed.", "stage": "vision" } },
+          "transcript": { "status": "completed" }
+        },
+        "error": { "code": "VISION_FAILED", "message": "Scene analysis failed.", "stage": "vision" },
+        "errorMessage": "Scene analysis failed.",
+        "metadata": { "assetId": "A009" },
+        "links": {
+          "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a08",
+          "transcript": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a08/transcript",
+          "scenes": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a08/scenes"
+        },
+        "billing": { "tier": "standard", "currency": "USD", "billableSeconds": 600, "estimatedCents": 25, "chargedCents": 6 },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a08",
+        "state": "failed",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": false,
+        "status": "VISION_FAILED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "failed", "transcript": "completed" },
+        "error_code": "VISION_FAILED",
+        "error_stage": "vision",
+        "metadata": { "assetId": "A009" },
+        "link_keys": ["scenes", "self", "transcript"],
+        "billing": { "tier": "standard", "currency": "USD", "billable_seconds": 600, "estimated_cents": 25, "charged_cents": 6 }
+      }
+    },
+    {
+      "name": "failed_fetch_at_ingest",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a09",
+        "state": "failed",
+        "status": "FAILED_FETCH",
+        "processingMode": "vision",
+        "format": { "tier": "raw", "extension": "r3d" },
+        "stages": {
+          "ingest": { "status": "failed", "error": { "code": "FETCH_FAILED", "message": "The source URL could not be downloaded." } },
+          "vision": { "status": "pending" },
+          "transcript": { "status": "skipped" }
+        },
+        "error": { "code": "FETCH_FAILED", "message": "The source URL could not be downloaded.", "stage": "ingest" },
+        "metadata": {},
+        "links": { "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a09" },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a09",
+        "state": "failed",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": false,
+        "status": "FAILED_FETCH",
+        "processing_mode": "vision",
+        "stages": { "ingest": "failed", "vision": "pending", "transcript": "skipped" },
+        "error_code": "FETCH_FAILED",
+        "error_stage": "ingest",
+        "metadata": {},
+        "link_keys": ["self"],
+        "billing": null
+      }
+    },
+    {
+      "name": "cancelled",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a10",
+        "state": "cancelled",
+        "status": "CANCELLED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp4" },
+        "stages": { "ingest": { "status": "completed" }, "vision": { "status": "failed" }, "transcript": { "status": "completed" } },
+        "error": { "code": "CANCELLED", "message": "The job was cancelled." },
+        "metadata": {},
+        "links": { "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a10" },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a10",
+        "state": "cancelled",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": false,
+        "status": "CANCELLED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "failed", "transcript": "completed" },
+        "error_code": "CANCELLED",
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": ["self"],
+        "billing": null
+      }
+    },
+    {
+      "name": "expired_never_uploaded",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a11",
+        "state": "expired",
+        "status": "EXPIRED",
+        "processingMode": "all",
+        "format": { "tier": "standard", "extension": "mp4" },
+        "stages": { "ingest": { "status": "pending" }, "vision": { "status": "pending" }, "transcript": { "status": "pending" } },
+        "error": { "code": "EXPIRED", "message": "The job expired before it completed." },
+        "metadata": {},
+        "links": { "self": "https://api.framequery.com/v1/api/jobs/6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a11" },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a11",
+        "state": "expired",
+        "known_state": true,
+        "is_terminal": true,
+        "is_complete": false,
+        "status": "EXPIRED",
+        "processing_mode": "all",
+        "stages": { "ingest": "pending", "vision": "pending", "transcript": "pending" },
+        "error_code": "EXPIRED",
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": ["self"],
+        "billing": null
+      }
+    },
+    {
+      "name": "unknown_future_state_and_stage_status",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a12",
+        "state": "paused",
+        "status": "PAUSED",
+        "processingMode": "all",
+        "format": { "tier": "standard" },
+        "stages": { "ingest": { "status": "completed" }, "vision": { "status": "throttled" }, "transcript": { "status": "pending" } },
+        "metadata": {},
+        "someFutureField": { "nested": true },
+        "statusHistory": []
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a12",
+        "state": "paused",
+        "known_state": false,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PAUSED",
+        "processing_mode": "all",
+        "stages": { "ingest": "completed", "vision": "throttled", "transcript": "pending" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": [],
+        "billing": null,
+        "raw_has_keys": ["someFutureField"]
+      }
+    },
+    {
+      "name": "minimal_legacy_document",
+      "job": {
+        "jobId": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a13",
+        "status": "PROCESSING"
+      },
+      "expected": {
+        "job_id": "6d2f6f0e-1b0a-4c39-9c51-8a3c7f0e1a13",
+        "state": "",
+        "known_state": false,
+        "is_terminal": false,
+        "is_complete": false,
+        "status": "PROCESSING",
+        "processing_mode": "",
+        "stages": { "ingest": "", "vision": "", "transcript": "" },
+        "error_code": null,
+        "error_stage": null,
+        "metadata": {},
+        "link_keys": [],
+        "billing": null
+      }
+    }
+  ]
+}

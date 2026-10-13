@@ -1,0 +1,778 @@
+{
+  "description": "Transport retry policy (DESIGN.md section 7). Each case makes one SDK call ('operation' + snake_case 'args') against the responses served in order. A response is {status, headers, body} or {\"network_error\": true} (connection failed, no response) or {\"timeout\": true} (request timed out). 'expected.attempts' is the number of HTTP requests made; 'expected.delays' are the sleeps between attempts in seconds, each {\"exact\": s} (Retry-After) or {\"min\": a, \"max\": b} (jittered backoff, inclusive). 'same_idempotency_key' asserts every attempt sent the same Idempotency-Key header, equal to the body idempotencyKey. 'client' overrides client options (snake_case). A body given as the string \"$name\" stands for bodies[name].",
+  "version": 1,
+  "defaults": {
+    "max_retries": 3,
+    "initial_backoff_seconds": 0.5,
+    "max_backoff_seconds": 8,
+    "jitter": 0.25,
+    "max_retry_after_seconds": 60
+  },
+  "bodies": {
+    "job": {
+      "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10",
+      "state": "processing",
+      "status": "PROCESSING",
+      "processingMode": "all",
+      "format": {
+        "tier": "standard"
+      },
+      "stages": {
+        "ingest": {
+          "status": "completed"
+        },
+        "vision": {
+          "status": "running"
+        },
+        "transcript": {
+          "status": "running"
+        }
+      },
+      "metadata": {},
+      "statusHistory": []
+    },
+    "cancelled_job": {
+      "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10",
+      "state": "cancelled",
+      "status": "CANCELLED",
+      "processingMode": "all",
+      "format": {
+        "tier": "standard"
+      },
+      "stages": {
+        "ingest": {
+          "status": "completed"
+        },
+        "vision": {
+          "status": "failed"
+        },
+        "transcript": {
+          "status": "failed"
+        }
+      },
+      "metadata": {},
+      "statusHistory": []
+    },
+    "queued_job": {
+      "jobId": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10",
+      "state": "queued",
+      "status": "PENDING_FETCH",
+      "processingMode": "all",
+      "format": {
+        "tier": "standard"
+      },
+      "stages": {
+        "ingest": {
+          "status": "pending"
+        },
+        "vision": {
+          "status": "pending"
+        },
+        "transcript": {
+          "status": "pending"
+        }
+      },
+      "metadata": {},
+      "statusHistory": []
+    },
+    "batch": {
+      "batchId": "7f1d2c3b-0000-4000-8000-000000000001",
+      "mode": "independent",
+      "jobs": []
+    }
+  },
+  "cases": [
+    {
+      "name": "get_503_retry_after_then_ok",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 503,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "The service is temporarily unavailable. Retry later.",
+            "code": "SERVICE_UNAVAILABLE"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "exact": 1
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "get_500_exhausts_three_retries",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        },
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 4,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          },
+          {
+            "min": 0.75,
+            "max": 1.0
+          },
+          {
+            "min": 1.5,
+            "max": 2.0
+          }
+        ],
+        "result": {
+          "error_class": "InternalServerError",
+          "code": "INTERNAL_ERROR"
+        }
+      }
+    },
+    {
+      "name": "retry_after_above_cap_is_raised_not_slept",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "3600"
+          },
+          "body": {
+            "error": "Job creation is temporarily restricted for this account.",
+            "code": "THROTTLED"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "RateLimitError",
+          "code": "THROTTLED",
+          "retry_after": 3600
+        }
+      }
+    },
+    {
+      "name": "create_from_url_500_retried_with_same_idempotency_key",
+      "operation": "jobs.create_from_url",
+      "args": {
+        "url": "https://cdn.example.com/keynote.mp4"
+      },
+      "responses": [
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$queued_job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          }
+        ],
+        "result": "ok",
+        "same_idempotency_key": true
+      }
+    },
+    {
+      "name": "cancel_500_not_retried_without_idempotency_key",
+      "operation": "jobs.cancel",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 500,
+          "headers": {},
+          "body": {
+            "error": "An internal error occurred.",
+            "code": "INTERNAL_ERROR"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "InternalServerError",
+          "code": "INTERNAL_ERROR"
+        }
+      }
+    },
+    {
+      "name": "cancel_429_always_retried",
+      "operation": "jobs.cancel",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "2"
+          },
+          "body": {
+            "error": "Rate limit exceeded.",
+            "code": "RATE_LIMITED"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$cancelled_job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "exact": 2
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "create_idempotency_in_progress_retried",
+      "operation": "jobs.create_from_url",
+      "args": {
+        "url": "https://cdn.example.com/keynote.mp4",
+        "idempotency_key": "my-key-123"
+      },
+      "responses": [
+        {
+          "status": 409,
+          "headers": {
+            "Retry-After": "2"
+          },
+          "body": {
+            "error": "A request with this idempotency key is still being processed.",
+            "code": "IDEMPOTENCY_IN_PROGRESS"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {
+            "Idempotent-Replayed": "true"
+          },
+          "body": {
+            "data": "$queued_job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "exact": 2
+          }
+        ],
+        "result": "ok",
+        "same_idempotency_key": true,
+        "idempotency_key": "my-key-123"
+      }
+    },
+    {
+      "name": "get_404_not_retried",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 404,
+          "headers": {},
+          "body": {
+            "error": "Not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "NotFoundError",
+          "code": "NOT_FOUND"
+        }
+      }
+    },
+    {
+      "name": "get_network_error_then_ok",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "network_error": true
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "cancel_network_error_not_retried",
+      "operation": "jobs.cancel",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "network_error": true
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "APIConnectionError",
+          "code": null
+        }
+      }
+    },
+    {
+      "name": "results_not_ready_is_not_retried_by_transport",
+      "operation": "jobs.transcript",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 409,
+          "headers": {
+            "Retry-After": "15"
+          },
+          "body": {
+            "error": "Results for this stage are not ready yet.",
+            "code": "RESULTS_NOT_READY",
+            "state": "processing",
+            "stage": "transcript",
+            "stageStatus": "running"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "ResultsNotReadyError",
+          "code": "RESULTS_NOT_READY",
+          "retry_after": 15
+        }
+      }
+    },
+    {
+      "name": "max_retries_zero_disables_retries",
+      "client": {
+        "max_retries": 0
+      },
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 503,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "The service is temporarily unavailable. Retry later.",
+            "code": "SERVICE_UNAVAILABLE"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "InternalServerError",
+          "code": "SERVICE_UNAVAILABLE",
+          "retry_after": 1
+        }
+      }
+    },
+    {
+      "name": "503_without_retry_after_uses_backoff",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 503,
+          "headers": {},
+          "body": {
+            "error": "The service is temporarily unavailable. Retry later.",
+            "code": "SERVICE_UNAVAILABLE"
+          }
+        },
+        {
+          "status": 503,
+          "headers": {},
+          "body": {
+            "error": "The service is temporarily unavailable. Retry later.",
+            "code": "SERVICE_UNAVAILABLE"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 3,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          },
+          {
+            "min": 0.75,
+            "max": 1.0
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "get_502_html_then_ok",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 502,
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "body": "<html>Bad gateway</html>"
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "get_timeout_then_ok",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "timeout": true
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$job",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          }
+        ],
+        "result": "ok"
+      }
+    },
+    {
+      "name": "get_timeouts_exhaust_retries",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "timeout": true
+        },
+        {
+          "timeout": true
+        },
+        {
+          "timeout": true
+        },
+        {
+          "timeout": true
+        }
+      ],
+      "expected": {
+        "attempts": 4,
+        "delays": [
+          {
+            "min": 0.375,
+            "max": 0.5
+          },
+          {
+            "min": 0.75,
+            "max": 1.0
+          },
+          {
+            "min": 1.5,
+            "max": 2.0
+          }
+        ],
+        "result": {
+          "error_class": "APITimeoutError",
+          "code": null
+        }
+      }
+    },
+    {
+      "name": "batch_create_503_retried_with_same_idempotency_key",
+      "operation": "batches.create",
+      "args": {
+        "clips": [
+          {
+            "source_url": "https://cdn.example.com/a.mp4"
+          },
+          {
+            "source_url": "https://cdn.example.com/b.mp4"
+          }
+        ]
+      },
+      "responses": [
+        {
+          "status": 503,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "The service is temporarily unavailable. Retry later.",
+            "code": "SERVICE_UNAVAILABLE"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {},
+          "body": {
+            "data": "$batch",
+            "requestId": "req_ok"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 2,
+        "delays": [
+          {
+            "exact": 1
+          }
+        ],
+        "result": "ok",
+        "same_idempotency_key": true
+      }
+    },
+    {
+      "name": "persistent_429_exhausts_retries",
+      "operation": "jobs.get",
+      "args": {
+        "job_id": "0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10"
+      },
+      "responses": [
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "Rate limit exceeded.",
+            "code": "RATE_LIMITED"
+          }
+        },
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "Rate limit exceeded.",
+            "code": "RATE_LIMITED"
+          }
+        },
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "Rate limit exceeded.",
+            "code": "RATE_LIMITED"
+          }
+        },
+        {
+          "status": 429,
+          "headers": {
+            "Retry-After": "1"
+          },
+          "body": {
+            "error": "Rate limit exceeded.",
+            "code": "RATE_LIMITED"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 4,
+        "delays": [
+          {
+            "exact": 1
+          },
+          {
+            "exact": 1
+          },
+          {
+            "exact": 1
+          }
+        ],
+        "result": {
+          "error_class": "RateLimitError",
+          "code": "RATE_LIMITED",
+          "retry_after": 1
+        }
+      }
+    },
+    {
+      "name": "invalid_request_not_retried",
+      "operation": "jobs.create_from_url",
+      "args": {
+        "url": "ftp://example.com/x.mp4"
+      },
+      "responses": [
+        {
+          "status": 400,
+          "headers": {},
+          "body": {
+            "error": "The URL must be an absolute http(s) URL.",
+            "code": "INVALID_URL",
+            "param": "url"
+          }
+        }
+      ],
+      "expected": {
+        "attempts": 1,
+        "delays": [],
+        "result": {
+          "error_class": "InvalidRequestError",
+          "code": "INVALID_URL"
+        }
+      }
+    }
+  ]
+}
