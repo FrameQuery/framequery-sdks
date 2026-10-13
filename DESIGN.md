@@ -541,6 +541,27 @@ for `isError` results, streaming uploads, and a browser-safe core. Env: `FRAMEQU
   are just strings. `ListAutoPaging` returns `iter.Seq2[Job, error]` (Go 1.23). Uploads read with
   `io.ReaderAt` (`*os.File`) and `io.SectionReader` per chunk; plain `io.Reader` sources use the
   one-chunk buffer. `Wait` honours `ctx` cancellation in addition to its deadline.
+
+  As built (0.2.0, Go 1.22+, standard library only):
+  * The tree's root and `APIError` class are the sentinels `ErrFrameQuery` (every SDK error matches
+    it) and `ErrAPI` (every `*APIError`); `ErrTimeout` also matches `ErrConnection`.
+    `APIError.Kind()` returns the most specific sentinel and `HasRetryAfter()` tells a missing
+    `Retry-After` from `0`. The `ResultsUnavailableError` / `ResultsNotReadyError` extras are
+    fields on `APIError` (`Reason`, `State`, `Stage`, `StageStatus`, `ErrorCode`, `TrackIndex`).
+    The other classes are types: `*JobFailedError`, `*JobCancelledError`, `*WaitTimeoutError`,
+    `*UploadError`, `*WebhookVerificationError`. A cancelled `ctx` returns the context's error.
+  * `ListAutoPaging` returns `func(yield func(Job, error) bool)`: the exact shape of
+    `iter.Seq2[Job, error]` without importing `iter`, so the module still builds on Go 1.22 and Go
+    1.23+ callers range over it. `Jobs.List` returns the first `*JobPage` (`NextPage(ctx)`).
+  * `Process(ctx, src string, p)` takes a URL or a file path; `ProcessReader(ctx, r, p)` uploads any
+    `io.Reader` (Go has no union type for "path, file object, bytes or stream").
+    `Jobs.GetWithParams` carries `include`.
+  * Absent optional strings are `""`; absent optional numbers and booleans are `nil` pointers
+    (`framequery.Ptr(1)` builds one); maps and slices are never nil. An unknown upload total is
+    reported as `-1` (like `http.Request.ContentLength`), not `null`.
+  * Models implement `json.Unmarshaler` (lenient: a field of the wrong type is absent) and keep the
+    wire JSON for `RawJSON()`. `VerifyWebhook` takes `http.Header` (case-insensitive, also for
+    hand-built maps); `WithTolerance` changes the window.
 * **Rust:** `Error::Api(ApiError)` with `kind: ErrorKind` (`#[non_exhaustive]`, one variant per class)
   and `code: ErrorCode` (`#[non_exhaustive]`, `Unknown(String)` variant); `JobState::Unknown(String)`.
   Async on tokio + reqwest (`rustls`), streaming bodies via `reqwest::Body::wrap_stream`; `list()`
