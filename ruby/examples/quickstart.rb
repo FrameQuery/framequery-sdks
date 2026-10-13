@@ -1,41 +1,30 @@
 # frozen_string_literal: true
 
+# Processes a file or URL and prints its transcript and scenes.
+#
+#   FRAMEQUERY_API_KEY=fq_live_... ruby -Ilib examples/quickstart.rb interview.mp4
+
 require "framequery"
 
-client = FrameQuery::Client.new(api_key: "fq_your_api_key_here")
+source = ARGV.fetch(0, "https://cdn.example.com/keynote.mp4")
+client = FrameQuery::Client.new # reads FRAMEQUERY_API_KEY
 
-# Upload + wait for result
-result = client.process("interview.mp4")
-puts "#{result.duration}s, #{result.scenes.length} scenes"
-result.scenes.each do |scene|
-  puts "  [#{scene.end_time}s] #{scene.description} — #{scene.objects.join(', ')}"
-end
-result.transcript.each do |seg|
-  puts "  [#{seg.start_time}-#{seg.end_time}s] #{seg.text}"
-end
+# Keyless: what would an hour of footage cost?
+puts "one hour costs #{client.pricing.estimate(3600).cents} cents"
 
-# From URL
-result = client.process_url("https://cdn.example.com/video.mp4")
-
-# Upload without waiting, then fetch later
-job = client.upload("video.mp4")
-job = client.get_job(job.id)
-if job.complete?
-  r = job.result
-  puts "#{r.duration}s, #{r.scenes.length} scenes, #{r.transcript.length} transcript segments"
+begin
+  result = client.process(source, metadata: { "source" => "quickstart" },
+                                  on_upload_progress: ->(sent, total) { puts "  uploaded #{sent}/#{total || '?'} bytes" }) do |job|
+    puts "  #{job.state} (vision #{job.stages.vision.status}, transcript #{job.stages.transcript.status})"
+  end
+rescue FrameQuery::JobFailedError => e
+  abort "job #{e.job.job_id} failed: #{e.code} at #{e.stage}"
+rescue FrameQuery::RateLimitError => e
+  abort "rate limited; retry in #{e.retry_after}s (request #{e.request_id})"
 end
 
-# Progress tracking
-result = client.process("video.mp4") do |job|
-  eta = job.eta_seconds ? ", ETA: #{job.eta_seconds}s" : ""
-  puts "  #{job.status}#{eta}"
+puts "Transcript: #{result.transcript.text}" if result.transcript
+(result.scenes || []).each do |scene|
+  puts format("[%6.1fs - %6.1fs] %s", scene.start_time, scene.end_time, scene.description)
 end
-
-# Quota
-quota = client.get_quota
-puts "#{quota.plan}: #{quota.credits_balance_hours}h credits, #{quota.included_hours}h included (resets #{quota.reset_date})"
-
-# List jobs (paginated)
-page = client.list_jobs(limit: 10, status: "COMPLETED")
-page.jobs.each { |j| puts "  #{j.id}: #{j.filename}" }
-puts "  more..." if page.more?
+puts client.jobs.transcript(result.job.job_id, format: "srt") if result.transcript

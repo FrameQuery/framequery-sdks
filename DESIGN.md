@@ -1,7 +1,8 @@
 # FrameQuery SDK 0.2: cross-language design
 
-Status: **normative** for every SDK in this repo. Python and TypeScript implement it in 0.2.0. Go,
-Rust and Ruby port it next (see [Notes for the Go/Rust/Ruby ports](#14-notes-for-the-gorustruby-ports)).
+Status: **normative** for every SDK in this repo. Python and TypeScript (the reference
+implementations) and the Go, Rust and Ruby ports implement it in 0.2.0; the ports' language-specific
+choices are recorded in [Notes for the Go/Rust/Ruby ports](#14-notes-for-the-gorustruby-ports).
 
 Sources of truth, in order:
 
@@ -37,16 +38,16 @@ error class without reading the docs, in any of the five languages, and the gues
 
 ## 2. Client
 
-| Option | Python | TypeScript | Default | Env var |
-|---|---|---|---|---|
-| API key | `api_key` | `apiKey` | env | `FRAMEQUERY_API_KEY` |
-| Base URL | `base_url` | `baseURL` | `https://api.framequery.com/v1/api` | `FRAMEQUERY_BASE_URL` |
-| Webhook secret | `webhook_secret` | `webhookSecret` | env | `FRAMEQUERY_WEBHOOK_SECRET` |
-| Request timeout | `timeout` (s) | `timeout` (ms) | 60 s | |
-| Max retries | `max_retries` | `maxRetries` | 3 | |
-| Extra headers | `default_headers` | `defaultHeaders` | none | |
-| HTTP stack | `http_client` (`httpx.Client` / `httpx.AsyncClient`) | `fetch` | built in | |
-| Logging | `logging.getLogger("framequery")` | `logger`, `logLevel` | off | `FRAMEQUERY_LOG=debug\|info\|warn` |
+| Option | Python | TypeScript | Go (`framequery.With…`) | Rust (`ClientBuilder::…`) | Ruby | Default | Env var |
+|---|---|---|---|---|---|---|---|
+| API key | `api_key` | `apiKey` | `WithAPIKey` | `api_key` | `api_key:` | env | `FRAMEQUERY_API_KEY` |
+| Base URL | `base_url` | `baseURL` | `WithBaseURL` | `base_url` | `base_url:` | `https://api.framequery.com/v1/api` | `FRAMEQUERY_BASE_URL` |
+| Webhook secret | `webhook_secret` | `webhookSecret` | `WithWebhookSecret` | `webhook_secret` | `webhook_secret:` | env | `FRAMEQUERY_WEBHOOK_SECRET` |
+| Request timeout | `timeout` (s) | `timeout` (ms) | `WithTimeout` (`time.Duration`) | `timeout` (`Duration`) | `timeout:` (s) | 60 s | |
+| Max retries | `max_retries` | `maxRetries` | `WithMaxRetries` | `max_retries` | `max_retries:` | 3 | |
+| Extra headers | `default_headers` | `defaultHeaders` | `WithHeader` | `default_header` | `default_headers:` | none | |
+| HTTP stack | `http_client` (`httpx.Client` / `httpx.AsyncClient`) | `fetch` | `WithHTTPClient` (`*http.Client`) | `http_client` (`reqwest::Client`, API calls only) | `transport:` (advanced) | built in | |
+| Logging | `logging.getLogger("framequery")` | `logger`, `logLevel` | `WithLogger` (`*slog.Logger`) | `tracing` events | `logger:` | off | `FRAMEQUERY_LOG=debug\|info\|warn` (not Rust) |
 
 * **Missing key is not a construction error.** Keyless endpoints (`pricing.get`, `pricing.estimate`,
   `formats.list`) and webhook verification work without one. The first call that needs a key raises
@@ -600,6 +601,32 @@ for `isError` results, streaming uploads, and a browser-safe core. Env: `FRAMEQU
 * **Ruby:** sync, `Net::HTTP` (no runtime deps), keyword args, `FrameQuery::Error` hierarchy with the
   canonical names under `FrameQuery::` (`FrameQuery::RateLimitError`, …), `auto_paging_each`,
   `OpenSSL::HMAC` + `Rack::Utils.secure_compare`-style constant-time compare (implement it locally).
+
+  As built (0.2.0, Ruby 3.1+, CI-tested on 3.1-3.4):
+  * `FrameQuery::Error` is the root and `FrameQuery::FrameQueryError` an alias of it, so every
+    canonical class name resolves under `FrameQuery::`.
+  * `jobs.list` returns the first `JobPage`: `each` walks that page (Enumerable),
+    `auto_paging_each` walks every page (an Enumerator without a block), and a block passed to
+    `jobs.list` auto-pages. `jobs.wait` and `process` take the progress callback as `on_progress:`
+    or a block; `jobs.create` takes `on_upload_progress:` or a block.
+  * Upload sources: a `String`/`Pathname` is a path (as Python's `str`); in-memory bytes go through
+    `StringIO`. Seekable IOs (`File`, `StringIO`, `Tempfile`) are read at offsets; other IOs and
+    Enumerables of String chunks are streams. A stream's single `PUT` is sent with
+    `Transfer-Encoding: chunked`. Requests use a `Net::HTTPGenericRequest` subclass that never adds
+    Net::HTTP's default `Content-Type: application/x-www-form-urlencoded` (it would break signed
+    uploads); storage requests send `Content-Length: 0` explicitly when there is no body, and
+    `Net::HTTP#max_retries` is 0 (Net::HTTP would otherwise re-send a PUT once on its own with an
+    already consumed body stream, truncating a streamed upload).
+  * Predicates are `terminal?` / `complete?` with `is_terminal` / `is_complete` aliases;
+    `UploadTarget#method` returns the upload method (with an argument it is still `Object#method`).
+  * Webhook headers may be a Hash (any case), Rails `request.headers` or a Rack env
+    (`HTTP_WEBHOOK_ID`); `verify`/`unwrap` take `tolerance:` and `now:`. Base64 uses
+    `pack("m0")`/`unpack1("m0")` (strict) because the `base64` gem is not a default gem from 3.4.
+  * No `logger` require (it warns on 3.4): `logger:` takes any object with `debug`/`info`, and
+    `FRAMEQUERY_LOG` uses a tiny built-in stderr logger.
+  * The suite is Minitest (`bundle exec rake test`): every conformance case, unit tests, and a
+    real-socket test of the bytes Net::HTTP sends. The Ruby port was written on a machine without
+    Ruby and is verified in CI only.
 * **All:** the README skeleton is the same (install → ≤ 10-line quickstart → URL jobs → uploads →
   webhooks → errors → configuration); the user agent is `framequery-<lang>/<version> (...)`; the 0.1
   APIs (`process_url`, `get_job`, `get_quota`, `upload`, `list_jobs`) are removed, not aliased: their
