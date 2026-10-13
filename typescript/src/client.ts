@@ -40,7 +40,17 @@ import {
 } from "./models.js";
 import { JobPagePromise } from "./pagination.js";
 import { DEFAULT_MAX_RETRIES, nextPollInterval, retryDelay } from "./retry.js";
-import { isBrowser, Log, type Logger, type LogLevel, readEnv, sleep, timeoutSignal, USER_AGENT } from "./runtime.js";
+import {
+  importNodeModule,
+  isBrowser,
+  Log,
+  type Logger,
+  type LogLevel,
+  readEnv,
+  sleep,
+  timeoutSignal,
+  USER_AGENT,
+} from "./runtime.js";
 import {
   DEFAULT_CHUNK_SIZE,
   DEFAULT_RESUMABLE_THRESHOLD,
@@ -182,8 +192,15 @@ interface RequestSpec {
 
 const TEXT_FORMATS = new Set(["srt", "vtt", "txt"]);
 
-function uuid4(): string {
-  const c = (globalThis as { crypto?: Crypto }).crypto;
+/** A fresh UUIDv4 from a cryptographic source (Node 18 has no global `crypto`: use node:crypto). */
+async function uuid4(): Promise<string> {
+  let c = (globalThis as { crypto?: Crypto }).crypto;
+  if (!c?.randomUUID && !c?.getRandomValues) {
+    c = await importNodeModule<{ webcrypto: Crypto }>("crypto").then(
+      (m) => m.webcrypto,
+      () => undefined,
+    );
+  }
   if (c?.randomUUID) return c.randomUUID();
   const b = new Uint8Array(16);
   if (c?.getRandomValues) c.getRandomValues(b);
@@ -473,7 +490,7 @@ export class Jobs extends Resource {
       method: "POST",
       path: "/jobs",
       body,
-      idempotencyKey: params.idempotencyKey ?? uuid4(),
+      idempotencyKey: params.idempotencyKey ?? (await uuid4()),
     });
     return parseJob(data, requestId);
   }
@@ -492,7 +509,7 @@ export class Jobs extends Resource {
       method: "POST",
       path: "/jobs/from-url",
       body,
-      idempotencyKey: options.idempotencyKey ?? uuid4(),
+      idempotencyKey: options.idempotencyKey ?? (await uuid4()),
     });
     return parseJob(data, requestId);
   }
@@ -603,7 +620,7 @@ export class Batches extends Resource {
       method: "POST",
       path: "/jobs/batch",
       body,
-      idempotencyKey: options.idempotencyKey ?? uuid4(),
+      idempotencyKey: options.idempotencyKey ?? (await uuid4()),
     });
     return parseBatch(data, requestId);
   }
