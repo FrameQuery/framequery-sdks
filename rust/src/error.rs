@@ -287,8 +287,12 @@ impl ApiError {
                 _ => None,
             }
         };
+        // Empty strings count as absent, as in the reference (`body.get("error") or ...`).
         let field = |map: &Map<String, Value>, key: &str| {
-            map.get(key).and_then(Value::as_str).map(str::to_owned)
+            map.get(key)
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
         };
         let (message, code, doc_url, param, request_id) = if let Some(map) = &decoded {
             (

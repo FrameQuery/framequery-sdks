@@ -343,3 +343,16 @@ fn chunk_size_rounds_up_to_256_kib() {
         16 * 1024 * 1024 + 256 * 1024
     );
 }
+
+#[tokio::test]
+async fn empty_error_fields_count_as_absent() {
+    let script =
+        Script::new([json!({ "status": 400, "headers": {}, "body": { "error": "", "code": "" } })]);
+    let (client, _) = test_client(&script, Options::key("fq_x"));
+    let err = client.jobs().get(JOB_ID).await.unwrap_err();
+    let api = err.as_api().unwrap();
+    assert_eq!(api.message(), "HTTP 400");
+    assert_eq!(api.code(), None);
+    assert_eq!(api.doc_url(), None);
+    assert_eq!(api.kind(), ErrorKind::InvalidRequest);
+}
