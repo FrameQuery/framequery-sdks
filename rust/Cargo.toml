@@ -1,22 +1,61 @@
 [package]
 name = "framequery"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
-description = "Rust client for the FrameQuery API"
+description = "Rust client for the FrameQuery API: scene detection, frame captions and transcripts"
 license = "MIT"
+readme = "README.md"
 homepage = "https://framequery.com"
 documentation = "https://docs.rs/framequery"
 repository = "https://github.com/framequery/framequery-sdks"
-keywords = ["video", "processing", "api", "framequery"]
+keywords = ["video", "transcription", "api", "framequery", "scenes"]
 categories = ["api-bindings", "multimedia::video"]
 
 [dependencies]
-reqwest = { version = "0.12", features = ["json"] }
+base64 = "0.22"
+futures-core = "0.3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.2"
+hmac = "0.12"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "http2"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["fs", "time"] }
+sha2 = "0.10"
+subtle = "2.5"
 thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "time"] }
+tracing = { version = "0.1", default-features = false, features = ["std"] }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["full"] }
-wiremock = "0.6"
+tempfile = "3"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "time"] }
+
+[lints.rust]
+ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unsafe_code = "forbid"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+complexity = { level = "warn", priority = -1 }
+correctness = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+clone_on_ref_ptr = "warn"
+empty_structs_with_brackets = "warn"
+if_then_some_else_none = "warn"
+map_err_ignore = "warn"
+redundant_type_annotations = "warn"
+unused_result_ok = "warn"
+# Wire numbers arrive as JSON f64/i64 and are narrowed deliberately (sizes, seconds, cents).
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
