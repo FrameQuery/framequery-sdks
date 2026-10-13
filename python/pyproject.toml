@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "framequery"
-version = "0.1.0"
-description = "Python SDK for the FrameQuery video processing API"
+dynamic = ["version"]
+description = "Python SDK for the FrameQuery API: scenes, captions and transcripts for video and audio"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
-keywords = ["video", "processing", "api", "framequery", "transcription", "scene-detection"]
+keywords = ["video", "transcription", "scene-detection", "captions", "api", "framequery"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -21,23 +21,42 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Multimedia :: Video",
+    "Typing :: Typed",
 ]
-dependencies = ["httpx>=0.25", "typing_extensions>=4.6"]
+dependencies = ["httpx>=0.25,<1", "typing_extensions>=4.6"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "respx>=0.21", "ruff", "mypy"]
+dev = ["pytest>=7", "ruff>=0.5", "mypy>=1.8"]
 
 [project.urls]
 Homepage = "https://framequery.com"
-Documentation = "https://github.com/framequery/framequery-sdks/tree/main/python"
-Repository = "https://github.com/framequery/framequery-sdks"
+Documentation = "https://github.com/FrameQuery/framequery-sdks/tree/master/python"
+Repository = "https://github.com/FrameQuery/framequery-sdks"
+Changelog = "https://github.com/FrameQuery/framequery-sdks/blob/master/python/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/framequery/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/framequery"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py39"
 line-length = 100
 
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "UP006",  # typing.List/Dict keep dataclass annotations evaluable on Python 3.9
+    "UP007",  # same for Optional/Union
+    "UP035",
+    "UP045",
+    "B904",
+]
+
 [tool.mypy]
 strict = true
+files = ["src/framequery"]

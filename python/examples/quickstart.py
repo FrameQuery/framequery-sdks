@@ -1,57 +1,52 @@
-"""Quickstart examples."""
+"""FrameQuery quickstart.
 
-from framequery import FrameQuery
+pip install framequery
+export FRAMEQUERY_API_KEY=fq_live_...
+python examples/quickstart.py interview.mp4          # or an https:// URL
+"""
+
+from __future__ import annotations
+
+import sys
+
+from framequery import FrameQuery, Job, JobFailedError
 
 
-def main() -> None:
-    fq = FrameQuery(api_key="fq_your_api_key_here")
+def show_progress(job: Job) -> None:
+    eta = job.estimated_completion_time_seconds
+    print(f"  {job.state}" + (f" (about {eta} s left)" if eta else ""))
 
-    # -- Process a local file --
-    result = fq.process("interview.mp4")
-    print(f"Duration: {result.duration}s")
-    print(f"Scenes: {len(result.scenes)}")
-    for scene in result.scenes:
-        print(f"  [{scene.end_time}s] {scene.description} — {scene.objects}")
-    print(f"Transcript segments: {len(result.transcript)}")
-    for seg in result.transcript:
-        print(f"  [{seg.start_time}-{seg.end_time}s] {seg.text}")
 
-    # -- From URL --
-    result = fq.process_url("https://cdn.example.com/video.mp4")
-    print(f"Processed URL video: {result.duration}s, {len(result.scenes)} scenes")
+def main(source: str) -> None:
+    with FrameQuery() as fq:  # reads FRAMEQUERY_API_KEY
+        # Free and keyless: what will this cost? (1 hour, all stages)
+        estimate = fq.pricing.estimate(3600)
+        print(f"One hour of footage costs ${estimate.usd:.2f}")
 
-    # -- Upload only --
-    job = fq.upload("video.mp4")
-    print(f"Job created: {job.id} (status: {job.status})")
+        try:
+            result = fq.process(
+                source,
+                metadata={"example": "quickstart"},
+                on_progress=show_progress,
+                on_upload_progress=lambda sent, total: print(f"  uploaded {sent}/{total} bytes"),
+            )
+        except JobFailedError as err:
+            print(f"Job {err.job.job_id} failed: {err.code} at {err.stage}")
+            raise SystemExit(1) from err
 
-    # -- Check result via get_job --
-    job = fq.get_job(job.id)
-    print(f"Job status: {job.status}")
-    if job.is_complete:
-        print(f"Scenes: {len(job.result.scenes)}")
-        print(f"Transcript: {len(job.result.transcript)} segments")
+        print(f"Job {result.job.job_id}: {result.job.state}")
+        if result.transcript is not None:
+            for seg in result.transcript.segments:
+                print(f"  [{seg.start_time:7.2f}-{seg.end_time:7.2f}] {seg.speaker}: {seg.text}")
+            # Server-rendered subtitles, identical in every SDK:
+            srt = fq.jobs.transcript(result.job.job_id, format="srt")
+            print(srt[:200])
+        for scene in result.scenes or []:
+            print(f"  scene {scene.index} @ {scene.start_time:.1f}s: {scene.description}")
 
-    # -- Progress callback --
-    def on_progress(job):
-        eta = f", ETA: {job.eta_seconds}s" if job.eta_seconds else ""
-        print(f"  Status: {job.status}{eta}")
-
-    result = fq.process("video.mp4", on_progress=on_progress)
-
-    # -- Quota --
-    quota = fq.get_quota()
-    print(f"Plan: {quota.plan}")
-    print(f"Credits: {quota.credits_balance_hours}h remaining")
-    print(f"Included: {quota.included_hours}h (resets {quota.reset_date})")
-
-    # -- List jobs --
-    page = fq.list_jobs(limit=10, status="COMPLETED")
-    for job in page.jobs:
-        print(f"  {job.id}: {job.status} — {job.filename}")
-    if page.has_more:
-        next_page = fq.list_jobs(limit=10, cursor=page.next_cursor)
-        print(f"  ... and {len(next_page.jobs)} more")
+        balance = fq.quota.get().api
+        print(f"Credits left: {balance.available_cents} cents")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "https://cdn.example.com/keynote.mp4")

@@ -1,50 +1,129 @@
-"""FrameQuery Python SDK."""
+"""FrameQuery Python SDK: scenes, captions and transcripts for video and audio.
 
+::
+
+    from framequery import FrameQuery
+
+    fq = FrameQuery()  # reads FRAMEQUERY_API_KEY
+    result = fq.process("interview.mp4")
+    for scene in result.scenes or []:
+        print(scene.start_time, scene.description)
+"""
+
+from . import webhooks
 from ._async_client import AsyncFrameQuery
 from ._client import FrameQuery
-from ._constants import VERSION
 from ._errors import (
+    APIConnectionError,
     APIError,
+    APITimeoutError,
     AuthenticationError,
+    ConflictError,
     FrameQueryError,
+    InsufficientCreditsError,
+    InternalServerError,
+    InvalidRequestError,
+    JobCancelledError,
     JobFailedError,
     NotFoundError,
     PermissionDeniedError,
     RateLimitError,
+    ResultsNotReadyError,
+    ResultsUnavailableError,
+    UploadError,
+    WaitTimeoutError,
+    WebhookVerificationError,
 )
 from ._models import (
+    KNOWN_STATES,
+    TERMINAL_STATES,
+    ApiQuota,
     AudioTrack,
-    AudioTrackTranscript,
+    AudioTrackUploadUrl,
+    Batch,
     BatchClip,
-    BatchResult,
+    BatchJob,
+    Billing,
+    FormatLimits,
+    Formats,
     Job,
-    JobPage,
-    ProcessingResult,
+    JobError,
+    JobFormat,
+    PriceEstimate,
+    Pricing,
+    PricingTier,
+    ProcessResult,
     Quota,
+    RawFormats,
     Scene,
+    Stage,
+    Stages,
+    Transcript,
     TranscriptSegment,
+    TranscriptTrack,
+    UploadTarget,
+    WebhookDelivery,
+    WebhookEvent,
+    WebhookTestResult,
 )
-
-__version__ = VERSION
+from ._pagination import AsyncJobPage, AsyncJobPager, JobPage
+from ._version import __version__
 
 __all__ = [
+    "KNOWN_STATES",
+    "TERMINAL_STATES",
+    "APIConnectionError",
     "APIError",
+    "APITimeoutError",
+    "ApiQuota",
     "AsyncFrameQuery",
+    "AsyncJobPage",
+    "AsyncJobPager",
     "AudioTrack",
-    "AudioTrackTranscript",
+    "AudioTrackUploadUrl",
     "AuthenticationError",
+    "Batch",
     "BatchClip",
-    "BatchResult",
+    "BatchJob",
+    "Billing",
+    "ConflictError",
+    "FormatLimits",
+    "Formats",
     "FrameQuery",
     "FrameQueryError",
+    "InsufficientCreditsError",
+    "InternalServerError",
+    "InvalidRequestError",
     "Job",
+    "JobCancelledError",
+    "JobError",
     "JobFailedError",
+    "JobFormat",
     "JobPage",
     "NotFoundError",
     "PermissionDeniedError",
-    "ProcessingResult",
+    "PriceEstimate",
+    "Pricing",
+    "PricingTier",
+    "ProcessResult",
     "Quota",
     "RateLimitError",
+    "RawFormats",
+    "ResultsNotReadyError",
+    "ResultsUnavailableError",
     "Scene",
+    "Stage",
+    "Stages",
+    "Transcript",
     "TranscriptSegment",
+    "TranscriptTrack",
+    "UploadError",
+    "UploadTarget",
+    "WaitTimeoutError",
+    "WebhookDelivery",
+    "WebhookEvent",
+    "WebhookTestResult",
+    "WebhookVerificationError",
+    "__version__",
+    "webhooks",
 ]

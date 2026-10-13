@@ -5,7 +5,7 @@ on:
     branches: [master]
     tags: ["python-v*"]
   pull_request:
-    paths: ["python/**"]
+    paths: ["python/**", "conformance/**"]
   workflow_dispatch:
     inputs:
       publish:
@@ -29,9 +29,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - run: ruff check src/
-      - run: mypy src/framequery/
-      - run: pytest tests/ -v
+      - run: ruff check src tests examples
+      - run: ruff format --check src tests examples
+      - run: mypy
+      - run: pytest -v
 
   publish:
     needs: test
