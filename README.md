@@ -1,115 +1,66 @@
 # FrameQuery SDKs
 
-Client libraries for the [FrameQuery](https://framequery.com) video processing API. Upload a video, get back scenes and transcripts.
+Client libraries for the [FrameQuery API](https://framequery.com): scene detection, frame captions
+and transcripts for any video or audio file. Upload a file (or pass a URL), wait, read typed results.
 
-## Languages
+| Language | Package | Install | Version |
+|---|---|---|---|
+| [Python](./python) | `framequery` | `pip install framequery` | 0.2.0 |
+| [TypeScript / JavaScript](./typescript) | `framequery` | `npm install framequery` | 0.2.0 |
+| [Go](./go) | `github.com/framequery/framequery-go` | `go get github.com/framequery/framequery-go` | 0.1 — 0.2 port pending |
+| [Rust](./rust) | `framequery` | `cargo add framequery` | 0.1 — 0.2 port pending |
+| [Ruby](./ruby) | `framequery` | `gem install framequery` | 0.1 — 0.2 port pending |
 
-| Language | Package | Install |
-|---|---|---|
-| [Python](./python) | `framequery` | `pip install framequery` |
-| [TypeScript / Node.js](./typescript) | `framequery` | `npm install framequery` |
-| [Go](./go) | `framequery-go` | `go get github.com/framequery/framequery-go` |
-| [Rust](./rust) | `framequery` | `cargo add framequery` |
-| [Ruby](./ruby) | `framequery` | `gem install framequery` |
+Python and TypeScript 0.2 are the reference implementations of [DESIGN.md](./DESIGN.md): the same
+resources, method names, errors, retry, polling and upload behaviour in both. Go, Rust and Ruby still
+ship the 0.1 API and will be ported to the same design.
 
-## Quick Start
+## Quickstart
 
-Same pattern everywhere — create a client, call `process()`, get typed results back.
+```bash
+export FRAMEQUERY_API_KEY=fq_live_...
+```
 
 ### Python
 
 ```python
 from framequery import FrameQuery
 
-fq = FrameQuery(api_key="fq_...")
+fq = FrameQuery()  # reads FRAMEQUERY_API_KEY
+result = fq.process("interview.mp4")  # or an https:// URL: upload, wait, fetch results
 
-result = fq.process("interview.mp4")
-for scene in result.scenes:
-    print(f"  [{scene.end_time}s] {scene.description}")
-for seg in result.transcript:
-    print(f"  [{seg.start_time}-{seg.end_time}s] {seg.text}")
+print(result.transcript.text if result.transcript else "(no speech)")
+for scene in result.scenes or []:
+    print(f"{scene.start_time:.1f}s  {scene.description}")
 ```
 
 ### TypeScript
 
-```typescript
+```ts
 import FrameQuery from "framequery";
 
-const fq = new FrameQuery({ apiKey: "fq_..." });
+const fq = new FrameQuery(); // reads FRAMEQUERY_API_KEY
+const result = await fq.process("./interview.mp4"); // or an https:// URL: upload, wait, fetch results
 
-const result = await fq.process("./interview.mp4");
-result.scenes.forEach((s) => console.log(`[${s.endTime}s] ${s.description}`));
-```
-
-### Go
-
-```go
-client := framequery.New("fq_...")
-
-result, err := client.Process(ctx, "interview.mp4", nil)
-if err != nil {
-    log.Fatal(err)
-}
-for _, s := range result.Scenes {
-    fmt.Printf("[%.1fs] %s\n", s.EndTime, s.Description)
+console.log(result.transcript?.text ?? "(no speech)");
+for (const scene of result.scenes ?? []) {
+  console.log(`${scene.startTime.toFixed(1)}s  ${scene.description}`);
 }
 ```
 
-### Rust
+Both SDKs also cover URL jobs, batches, resumable uploads straight to cloud storage, auto-paging job
+lists, server-rendered SRT/VTT/TXT transcripts, price estimates (no key needed), credits, typed
+errors with stable codes, automatic retries with idempotency keys, and Standard Webhooks
+verification. See each package's README.
 
-```rust
-let client = framequery::Client::new("fq_...");
+## Specification and tests
 
-let result = client.process("interview.mp4", None).await?;
-for scene in &result.scenes {
-    println!("[{}s] {}", scene.end_time, scene.description);
-}
-```
-
-### Ruby
-
-```ruby
-client = FrameQuery::Client.new(api_key: "fq_...")
-
-result = client.process("interview.mp4")
-result.scenes.each { |s| puts "[#{s.end_time}s] #{s.description}" }
-```
-
-## Auth
-
-Grab an API key from the [dashboard](https://framequery.com/docs). Every SDK also checks `FRAMEQUERY_API_KEY` from the environment:
-
-```bash
-export FRAMEQUERY_API_KEY=fq_...
-```
-
-## Other Things You Can Do
-
-```python
-# Process from a URL instead of a local file
-result = fq.process_url("https://cdn.example.com/video.mp4")
-
-# Upload without blocking — returns a job you can poll later
-job = fq.upload("video.mp4")
-print(job.id)
-
-# Progress callback
-result = fq.process("video.mp4", on_progress=lambda j: print(j.status))
-
-# Check your quota
-quota = fq.get_quota()
-print(f"{quota.credits_balance_hours}h remaining")
-```
-
-## Endpoints
-
-| Method | Endpoint | What it does |
-|---|---|---|
-| `POST` | `/v1/api/jobs` | Create a job, get a signed upload URL back |
-| `POST` | `/v1/api/jobs/from-url` | Create a job from a remote URL |
-| `GET` | `/v1/api/jobs/{jobId}` | Get job status and results |
-| `GET` | `/v1/api/jobs` | List jobs (cursor-paginated) |
-| `GET` | `/v1/api/quota` | Check remaining hours |
+* [DESIGN.md](./DESIGN.md): the normative cross-language design (naming, models, errors, retries,
+  polling, uploads, pagination, webhooks), derived from the API's OpenAPI document
+  (`GET https://api.framequery.com/v1/api/openapi.json`), which wins on any disagreement.
+* [conformance/](./conformance): language-neutral JSON fixtures (errors, job states, pagination,
+  polling, pricing, requests, retries, transcript parsing, uploads, webhooks). Every SDK's test
+  suite runs every case of every file.
 
 ## License
 
