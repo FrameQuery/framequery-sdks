@@ -588,6 +588,9 @@ def test_uploads(case: Dict[str, Any], mode: str, kind: str, tmp_path: Any) -> N
         assert script.bodies[i] == data[start:end], (i, len(script.bodies[i]))
         for name in UPLOADS["absent_headers"]:
             assert name.lower() not in request.headers, (i, name)
+        if str(request.url) == UPLOADS["session_url"]:
+            for name in UPLOADS["session_absent_headers"]:
+                assert name.lower() not in request.headers, (i, name)
         assert request.headers["user-agent"].startswith("framequery-python/")
     e = case["expected"]
     assert len(clock.sleeps) == len(e["sleeps"])

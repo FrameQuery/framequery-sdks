@@ -32,7 +32,9 @@ return shapes changed.
 - Retries honouring `Retry-After`, with automatic idempotency keys on every create.
 - Streaming, resumable uploads straight to Google Cloud Storage (paths, file objects, bytes,
   iterables; async iterables on `AsyncFrameQuery`), with upload progress callbacks and extra
-  audio tracks.
+  audio tracks. Storage requests carry exactly the signed `upload.headers` the API returned
+  (never the `http_client`'s default headers, auth or cookies), and a 412 from storage (the
+  single-use signed URL already created the object) completes the upload instead of failing.
 - Auto-paging `jobs.list()` (sync iterator; async iterator + awaitable on the async client).
 - Server-rendered transcript exports: `jobs.transcript(id, format="srt" | "vtt" | "txt")`.
 - `framequery.webhooks.verify/unwrap` (Standard Webhooks, standard library only).

@@ -309,7 +309,6 @@ class AsyncJobsResource(_AsyncResource):
                 self._client._http,
                 sleep=self._client._sleep,
                 on_progress=on_upload_progress,
-                banned_headers=frozenset(k.lower() for k in self._client._config.default_headers),
             )
         finally:
             source.close()
@@ -336,9 +335,6 @@ class AsyncJobsResource(_AsyncResource):
                     self._client._http,
                     sleep=self._client._sleep,
                     on_progress=None,
-                    banned_headers=frozenset(
-                        k.lower() for k in self._client._config.default_headers
-                    ),
                 )
             finally:
                 src.close()

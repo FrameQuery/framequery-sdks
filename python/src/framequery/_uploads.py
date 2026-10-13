@@ -46,9 +46,6 @@ logger = logging.getLogger("framequery")
 
 ProgressCallback = Callable[[int, Optional[int]], Any]
 
-# Headers never sent to GCS, whatever the http client's defaults are.
-_BANNED_UPLOAD_HEADERS = frozenset({"authorization", "x-api-key", "idempotency-key"})
-
 
 # --------------------------------------------------------------------------------------
 # Actions
@@ -103,6 +100,12 @@ def _ok(out: Any) -> bool:
     return isinstance(out, HttpOutcome) and out.status in (200, 201)
 
 
+def _exists(out: Any) -> bool:
+    """412: the signed ``x-goog-if-generation-match: 0`` precondition failed, so the object is
+    already stored (a retried or replayed upload of a single-use URL). The upload is complete."""
+    return isinstance(out, HttpOutcome) and out.status == 412
+
+
 def _retryable(out: Any) -> bool:
     if isinstance(out, BaseException):
         return True
@@ -151,7 +154,7 @@ def plan_single_put(
     while True:
         body: Body = (0, size) if seekable and size is not None else STREAM_ALL
         out = yield HttpAction("PUT", url, hdrs, body)
-        if _ok(out):
+        if _ok(out) or _exists(out):
             assert isinstance(out, HttpOutcome)
             sent = size if size is not None else out.sent
             yield ProgressAction(sent, sent)
@@ -191,6 +194,10 @@ def plan_resumable(
     failures = 0
     while True:
         out = yield HttpAction("POST", resumable_url, start_headers, None)
+        if _exists(out):
+            if size is not None:
+                yield ProgressAction(size, size)
+            return
         if _ok(out):
             assert isinstance(out, HttpOutcome)
             session = out.headers.get("location")
@@ -274,7 +281,7 @@ def plan_resumable(
                 out = yield HttpAction(
                     "PUT", session, {"Content-Range": query_range, "Content-Length": "0"}, None
                 )
-                if _ok(out) or (isinstance(out, HttpOutcome) and out.status == 308):
+                if _ok(out) or _exists(out) or (isinstance(out, HttpOutcome) and out.status == 308):
                     break
                 if not _retryable(out):
                     raise _fail(out, offset, "Upload status query")
@@ -286,7 +293,7 @@ def plan_resumable(
                     yield ProgressAction(offset, total)
                 continue
 
-        if _ok(out):
+        if _ok(out) or _exists(out):
             if total is None:  # finished by a status query before we saw EOF
                 total = max(acknowledged, end)
             if total > acknowledged or total == 0:
@@ -524,18 +531,20 @@ def _log_upload(action: HttpAction, status: Any) -> None:
         logger.debug("upload %s %s -> %s", action.method, action.url.split("?", 1)[0], status)
 
 
-def _prepare(http: Any, action: HttpAction, content: Any, banned: frozenset[str]) -> httpx.Request:
+def _prepare(action: HttpAction, content: Any) -> httpx.Request:
+    """The storage request carries exactly the signed headers the API returned plus the
+    protocol headers (``Content-Length`` / ``Content-Range`` / ``x-goog-resumable``) and the user
+    agent. It is built directly, not with ``http.build_request``, so the http client's default
+    headers, cookies and auth (an API key in ``http_client`` headers, say) never reach GCS."""
     headers = dict(action.headers)
     headers["User-Agent"] = USER_AGENT
-    request: httpx.Request = http.build_request(
-        action.method, action.url, headers=headers, content=content, timeout=UPLOAD_TIMEOUT
+    return httpx.Request(
+        action.method,
+        action.url,
+        headers=headers,
+        content=content,
+        extensions={"timeout": httpx.Timeout(UPLOAD_TIMEOUT).as_dict()},
     )
-    signed = {k.lower() for k in action.headers}
-    for name in list(request.headers.keys()):
-        lowered = name.lower()
-        if lowered in _BANNED_UPLOAD_HEADERS or (lowered in banned and lowered not in signed):
-            del request.headers[name]
-    return request
 
 
 class _Counter:
@@ -550,14 +559,13 @@ def run_plan_sync(
     *,
     sleep: Callable[[float], Any],
     on_progress: Optional[ProgressCallback],
-    banned_headers: frozenset[str] = frozenset(),
 ) -> None:
     result: Any = None
     try:
         action = next(plan)
         while True:
             if isinstance(action, HttpAction):
-                result = _send_sync(http, action, source, banned_headers)
+                result = _send_sync(http, action, source)
             elif isinstance(action, SleepAction):
                 sleep(action.seconds)
                 result = None
@@ -573,7 +581,7 @@ def run_plan_sync(
 
 
 def _send_sync(
-    http: httpx.Client, action: HttpAction, source: SyncSource, banned: frozenset[str]
+    http: httpx.Client, action: HttpAction, source: SyncSource
 ) -> Union[HttpOutcome, BaseException]:
     counter = _Counter()
     body = action.body
@@ -593,9 +601,9 @@ def _send_sync(
     else:
         start, end = body
         content = source.iter_range(start, end) if end > start else b""
-    request = _prepare(http, action, content, banned)
+    request = _prepare(action, content)
     try:
-        response = http.send(request)
+        response = http.send(request, auth=None)
         try:
             response.read()
         finally:
@@ -614,14 +622,13 @@ async def run_plan_async(
     *,
     sleep: Callable[[float], Awaitable[Any]],
     on_progress: Optional[ProgressCallback],
-    banned_headers: frozenset[str] = frozenset(),
 ) -> None:
     result: Any = None
     try:
         action = next(plan)
         while True:
             if isinstance(action, HttpAction):
-                result = await _send_async(http, action, source, banned_headers)
+                result = await _send_async(http, action, source)
             elif isinstance(action, SleepAction):
                 await sleep(action.seconds)
                 result = None
@@ -639,7 +646,7 @@ async def run_plan_async(
 
 
 async def _send_async(
-    http: httpx.AsyncClient, action: HttpAction, source: AsyncSource, banned: frozenset[str]
+    http: httpx.AsyncClient, action: HttpAction, source: AsyncSource
 ) -> Union[HttpOutcome, BaseException]:
     counter = _Counter()
     body = action.body
@@ -659,9 +666,9 @@ async def _send_async(
     else:
         start, end = body
         content = source.iter_range(start, end) if end > start else b""
-    request = _prepare(http, action, content, banned)
+    request = _prepare(action, content)
     try:
-        response = await http.send(request)
+        response = await http.send(request, auth=None)
         try:
             await response.aread()
         finally:

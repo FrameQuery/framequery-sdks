@@ -284,6 +284,38 @@ def test_async_create_from_async_iterator_streams_without_size() -> None:
     assert script.bodies[2] == b"abcabcabc"
 
 
+def test_storage_requests_carry_exactly_the_signed_headers() -> None:
+    signed = {
+        "Content-Type": "application/octet-stream",
+        "x-goog-meta-job-id": "job1",
+        "x-goog-if-generation-match": "0",
+        "x-goog-content-length-range": "0,1000",
+    }
+    target = job(
+        "awaiting_upload",
+        uploadUrl=PUT_URL,
+        uploadMethod="PUT",
+        uploadHeaders=signed,
+        expiresInSeconds=3600,
+        maxUploadBytes=1000,
+    )
+    script = Script([ok(target), {"status": 200, "headers": {}}])
+    http = script.sync_client(
+        headers={"X-Trace": "t1", "X-Api-Key": "leak"},
+        auth=("user", "pass"),
+        cookies={"session": "leak"},
+    )
+    fq = FrameQuery(api_key="fq_test", http_client=http, default_headers={"X-Team": "a"})
+    fq.jobs.create(b"x" * 10, file_name="a.mp4")
+    api, put = script.requests
+    assert api.headers["x-trace"] == "t1" and api.headers["x-team"] == "a"
+    sent = {k.lower(): v for k, v in put.headers.items()}
+    expected = {k.lower(): v for k, v in signed.items()}
+    assert {k: sent[k] for k in expected} == expected
+    extra = set(sent) - set(expected)
+    assert extra == {"content-length", "user-agent", "host"}, extra
+
+
 def test_upload_error_carries_status() -> None:
     script = Script([created(), {"status": 403, "headers": {}}])
     with pytest.raises(framequery.UploadError) as info:

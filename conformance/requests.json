@@ -93,8 +93,8 @@
             "stages": { "ingest": { "status": "pending" }, "vision": { "status": "skipped" }, "transcript": { "status": "pending" } },
             "metadata": { "episode": "42" },
             "statusHistory": [],
-            "uploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=put-sig",
-            "resumableUploadUrl": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=post-sig",
+            "uploadUrl": "https://storage.googleapis.com/example-bucket/u1/job3/source.wav?X-Goog-Signature=put-sig",
+            "resumableUploadUrl": "https://storage.googleapis.com/example-bucket/u1/job3/source.wav?X-Goog-Signature=post-sig",
             "uploadMethod": "PUT",
             "uploadHeaders": { "Content-Type": "application/octet-stream", "x-goog-meta-job-id": "job3", "x-goog-content-length-range": "0,21474836480" },
             "expiresInSeconds": 3600,
@@ -107,9 +107,9 @@
         "job_id": "1a2b3c4d-0000-4000-8000-000000000003",
         "state": "awaiting_upload",
         "upload": {
-          "url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=put-sig",
+          "url": "https://storage.googleapis.com/example-bucket/u1/job3/source.wav?X-Goog-Signature=put-sig",
           "method": "PUT",
-          "resumable_url": "https://storage.googleapis.com/fq-api-ingest-raw/u1/job3/source.wav?X-Goog-Signature=post-sig",
+          "resumable_url": "https://storage.googleapis.com/example-bucket/u1/job3/source.wav?X-Goog-Signature=post-sig",
           "headers": { "Content-Type": "application/octet-stream", "x-goog-meta-job-id": "job3", "x-goog-content-length-range": "0,21474836480" },
           "expires_in_seconds": 3600,
           "max_upload_bytes": 21474836480

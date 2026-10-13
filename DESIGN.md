@@ -388,7 +388,9 @@ Pinned by `conformance/polling.json` (the test harness uses a fake clock that on
 
 `POST /jobs` returns `uploadUrl` (signed PUT), `resumableUploadUrl` (signed POST, may be absent) and
 `uploadHeaders`. **Every header in `uploadHeaders` is part of the signature** and is sent verbatim
-(including its `Content-Type: application/octet-stream` and `x-goog-content-length-range`).
+(including its `Content-Type: application/octet-stream`, `x-goog-content-length-range` and the
+precondition `x-goog-if-generation-match: 0`, which lets each signed URL create the object only
+once). SDKs never hardcode, add to or filter that set: whatever the API returned is what GCS gets.
 
 * **Sources:** path (string/`PathLike`), binary file object, bytes; TS also `Blob`/`File`,
   `ArrayBuffer`, `Uint8Array`, `ReadableStream<Uint8Array>` and `AsyncIterable<Uint8Array>` (Node
@@ -412,11 +414,22 @@ Pinned by `conformance/polling.json` (the test harness uses a fake clock that on
        `PUT <session URI>`, empty body, `Content-Range: bytes */<total or *>`; `308` gives the offset to
        resume from, `200`/`201` means the upload already finished. Up to 5 consecutive failures
        without progress, then `UploadError`.
-    5. Any other status (403 signature, 404/410 expired session, 400) → `UploadError`.
-* No `Authorization` header and no SDK default headers are sent to GCS; only `uploadHeaders`,
-  `Content-Length`, `Content-Range`, `x-goog-resumable` and the user agent.
+    5. Any other status (403 signature, 404/410 expired session, 400) → `UploadError`, except 412.
+* **412 Precondition Failed** (single `PUT`, session start, a chunk or a status query) means the
+  object already exists: the precondition header makes the signed URL single-use, so a retry whose
+  first response was lost, or a replayed create (same idempotency key) whose upload already landed,
+  gets 412. The upload is complete, not failed; progress reports `(total, total)` when the total is
+  known. Without this a lost response would surface as an error and invite a duplicate job.
+* No `Authorization` header, no SDK default headers and none of the HTTP stack's defaults (headers,
+  auth, cookies of a caller-supplied `httpx` client) are sent to GCS; only `uploadHeaders` (on the
+  single `PUT` and the session-start `POST`, never on session-URI requests), `Content-Length`,
+  `Content-Range`, `x-goog-resumable` and the user agent. Python builds these requests itself
+  instead of with `http_client.build_request` and sends them with `auth=None`; TS passes only these
+  headers to `fetch` (the runtime may add its own transport headers such as `accept-encoding`).
 * `fileSizeBytes` is sent on create whenever the size is known, so oversize files fail fast with 413.
-* A single `PUT` of a non-seekable stream cannot be re-read, so it is not retried.
+* A single `PUT` of a non-seekable stream (no `resumableUploadUrl`) cannot be re-read, so it is not
+  retried; it is sent without `Content-Length` (chunked) unless `file_size_bytes` was given, and
+  reports progress once, with the number of bytes streamed.
 * Audio tracks (upload flow): each `audio_tracks[i].file` is uploaded with one streamed `PUT` to
   `audioTrackUploadUrls[i]` with `audioUploadHeaders`, **before** the main file (processing starts
   when the main upload lands, so the tracks are already there).
@@ -559,3 +572,5 @@ for `isError` results, streaming uploads, and a browser-safe core. Env: `FRAMEQU
 | Raw-response access | DX §6.2: `with_raw_response` | not in 0.2; `request_id` on models and errors, raw JSON via section 5.4 | scope; additive later |
 | Word timings, `speakerLabels`, `maxLineChars` | DX D1/D16 | not exposed | not in `openapi.yaml` (the contract wins) |
 | Audio-tracks endpoints | in the API | not wrapped | the transcript endpoint covers them |
+| Upload 412 | not covered | treated as "already uploaded" (section 9) | the signed headers carry `x-goog-if-generation-match: 0`; a retried PUT whose first response was lost must not fail |
+| "billing" resource name | H1 brief lists `billing` | `fq.quota.get()` (balance) + `job.billing` + `fq.pricing` | nouns come from the contract: `GET /quota`, operationId `getQuota` |
