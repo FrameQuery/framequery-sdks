@@ -1,55 +1,58 @@
-import FrameQuery from "framequery";
+/**
+ * FrameQuery quickstart.
+ *
+ *   npm install framequery
+ *   export FRAMEQUERY_API_KEY=fq_live_...
+ *   npx tsx examples/quickstart.ts interview.mp4          # or an https:// URL
+ */
 
-async function main() {
-  const fq = new FrameQuery({ apiKey: "fq_your_api_key_here" });
+import FrameQuery, { type Job, JobFailedError } from "framequery";
 
-  // 1. Process a local file (Node.js — upload + wait)
-  const result = await fq.process("./interview.mp4");
-  console.log(`Duration: ${result.duration}s`);
-  console.log(`Scenes: ${result.scenes.length}`);
-  for (const scene of result.scenes) {
-    console.log(`  [${scene.endTime}s] ${scene.description} — ${scene.objects.join(", ")}`);
-  }
-  for (const seg of result.transcript) {
-    console.log(`  [${seg.startTime}-${seg.endTime}s] ${seg.text}`);
-  }
-
-  // 2. Process from URL
-  const urlResult = await fq.processUrl("https://cdn.example.com/video.mp4");
-  console.log(`URL video: ${urlResult.duration}s, ${urlResult.scenes.length} scenes`);
-
-  // 3. Upload without waiting
-  const job = await fq.upload("./video.mp4");
-  console.log(`Job created: ${job.id} (${job.status})`);
-
-  const checked = await fq.getJob(job.id);
-  console.log(`Job status: ${checked.status}`);
-  if (checked.isComplete && checked.result) {
-    console.log(`Scenes: ${checked.result.scenes.length}`);
-    console.log(`Transcript segments: ${checked.result.transcript.length}`);
-  }
-
-  // 4. Progress tracking
-  const tracked = await fq.process("./video.mp4", {
-    onProgress: (j) => {
-      const eta = j.etaSeconds ? `, ETA: ${j.etaSeconds}s` : "";
-      console.log(`  Status: ${j.status}${eta}`);
-    },
-  });
-
-  // 5. Check quota
-  const quota = await fq.getQuota();
-  console.log(`Plan: ${quota.plan}`);
-  console.log(`Credits: ${quota.creditsBalanceHours}h remaining`);
-
-  // 6. List jobs
-  const page = await fq.listJobs({ limit: 10, status: "COMPLETED" });
-  for (const j of page.jobs) {
-    console.log(`  ${j.id}: ${j.status} — ${j.filename}`);
-  }
-  if (page.hasMore) {
-    console.log(`  ... more available (cursor: ${page.nextCursor})`);
-  }
+function showProgress(job: Job): void {
+  const eta = job.estimatedCompletionTimeSeconds;
+  console.log(`  ${job.state}${eta ? ` (about ${eta} s left)` : ""}`);
 }
 
-main().catch(console.error);
+async function main(source: string): Promise<void> {
+  const fq = new FrameQuery(); // reads FRAMEQUERY_API_KEY
+
+  // Free and keyless: what will this cost? (1 hour, all stages)
+  const estimate = await fq.pricing.estimate(3600);
+  console.log(`One hour of footage costs $${estimate.usd.toFixed(2)}`);
+
+  let result: Awaited<ReturnType<FrameQuery["process"]>>;
+  try {
+    result = await fq.process(source, {
+      metadata: { example: "quickstart" },
+      onProgress: showProgress,
+      onUploadProgress: (sent, total) => console.log(`  uploaded ${sent}/${total ?? "?"} bytes`),
+    });
+  } catch (err) {
+    if (err instanceof JobFailedError) {
+      console.error(`Job ${err.job.jobId} failed: ${err.code} at ${err.stage}`);
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  console.log(`Job ${result.job.jobId}: ${result.job.state}`);
+  if (result.transcript) {
+    for (const seg of result.transcript.segments) {
+      console.log(`  [${seg.startTime.toFixed(2)}-${seg.endTime.toFixed(2)}] ${seg.speaker}: ${seg.text}`);
+    }
+    // Server-rendered subtitles, identical in every SDK:
+    const srt = await fq.jobs.transcript(result.job.jobId, { format: "srt" });
+    console.log(srt.slice(0, 200));
+  }
+  for (const scene of result.scenes ?? []) {
+    console.log(`  scene ${scene.index} @ ${scene.startTime.toFixed(1)}s: ${scene.description}`);
+  }
+
+  const { api } = await fq.quota.get();
+  console.log(`Credits left: ${api.availableCents} cents`);
+}
+
+main(process.argv[2] ?? "https://cdn.example.com/keynote.mp4").catch((err: unknown) => {
+  console.error(err);
+  process.exit(1);
+});

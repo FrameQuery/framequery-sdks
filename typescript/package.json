@@ -1,7 +1,7 @@
 {
   "name": "framequery",
-  "version": "0.1.0",
-  "description": "TypeScript client for the FrameQuery API",
+  "version": "0.2.0",
+  "description": "TypeScript SDK for the FrameQuery API: scenes, captions and transcripts for video and audio",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -16,24 +16,32 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.check.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "keywords": [
     "framequery",
     "video",
-    "processing",
     "transcription",
     "scene-detection",
-    "api"
+    "captions",
+    "webhooks",
+    "api",
+    "sdk"
   ],
   "license": "MIT",
   "homepage": "https://framequery.com",
@@ -46,6 +54,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.15",
     "@types/node": "^25.3.0",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
