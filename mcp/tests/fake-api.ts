@@ -236,6 +236,14 @@ export class FakeApi {
     return new Response("", { status: 200 });
   }
 
+  /** Makes every create so far replay like the API does once its upload URLs expired. */
+  expireUploads(): void {
+    for (const { response } of this.idempotency.values()) {
+      for (const field of ["uploadUrl", "uploadMethod", "uploadHeaders"]) delete response[field];
+      response.expiresInSeconds = 0;
+    }
+  }
+
   private create(key: string | undefined, body: Wire, make: () => Wire): Response {
     if (key) {
       const seen = this.idempotency.get(key);

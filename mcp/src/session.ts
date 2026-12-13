@@ -135,11 +135,12 @@ export class Session {
     }
   }
 
-  track(job: Job, key: string, local: Tracked["local"] = null): Tracked {
+  /** `sourceKey` finds the job again (getByKey); it differs from `key` when an earlier upload expired. */
+  track(job: Job, key: string, local: Tracked["local"] = null, sourceKey = key): Tracked {
     const existing = this.tracked.get(job.jobId);
     if (existing) {
       existing.job = job;
-      this.byKey.set(key, job.jobId);
+      this.byKey.set(sourceKey, job.jobId);
       return existing;
     }
     const t: Tracked = {
@@ -155,7 +156,7 @@ export class Session {
       watcher: null,
     };
     this.tracked.set(job.jobId, t);
-    this.byKey.set(key, job.jobId);
+    this.byKey.set(sourceKey, job.jobId);
     return t;
   }
 

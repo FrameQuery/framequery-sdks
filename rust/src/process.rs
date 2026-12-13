@@ -17,7 +17,7 @@ use crate::uploads::UploadSource;
 /// What `process()` works on: a URL the server fetches, or something to upload.
 #[derive(Debug)]
 pub enum Source {
-    /// An http(s) URL, fetched by the server.
+    /// An https URL, fetched by the server.
     Url(String),
     /// A file, bytes or stream, uploaded straight to cloud storage.
     Upload(UploadSource),

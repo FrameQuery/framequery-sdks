@@ -1076,8 +1076,6 @@ pub struct WebhookEvent {
     pub timestamp: String,
     /// The job.
     pub data: Job,
-    /// `self` link of the job.
-    pub links: HashMap<String, String>,
     /// Fields this SDK version does not know.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
@@ -1090,7 +1088,6 @@ impl WebhookEvent {
             r#type: o.string("type"),
             timestamp: o.string("timestamp"),
             data: Job::parse(o.obj_or_empty("data"), None),
-            links: o.str_map("links"),
             extra: o.into_extra(),
         }
     }

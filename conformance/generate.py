@@ -67,7 +67,6 @@ def _body(event_type: str, state: str, **extra: Any) -> str:
         "type": event_type,
         "timestamp": "2025-10-13T12:00:00Z",
         "data": _job(state, **extra),
-        "links": {"self": f"https://api.framequery.com/v1/api/jobs/{JOB_ID}"},
     }
     # Compact separators, exactly like Go's json.Marshal: the signature covers these bytes.
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)

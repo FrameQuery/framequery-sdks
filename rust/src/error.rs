@@ -177,7 +177,7 @@ macro_rules! error_codes {
 error_codes! {
     /// 400: a request field is invalid.
     InvalidRequest => "INVALID_REQUEST",
-    /// 400: the URL is not an absolute http(s) URL.
+    /// 400: the URL is not an absolute https URL.
     InvalidUrl => "INVALID_URL",
     /// 400: the URL points to a private address.
     UrlNotAllowed => "URL_NOT_ALLOWED",

@@ -32,14 +32,14 @@ for (const scene of result.scenes ?? []) {
 
 ## URL jobs
 
-Anything that starts with `http://` or `https://` (or a `URL` object) is fetched by the server;
-nothing is downloaded to your machine.
+An `https://` URL (string or `URL` object) is fetched by the server; nothing is downloaded to your
+machine. It must return the media file itself, not a share page.
 
 ```ts
 const result = await fq.process("https://cdn.example.com/keynote.mp4", { processingMode: "transcript" });
 
 // Or step by step:
-let job = await fq.jobs.createFromUrl("https://drive.google.com/file/d/…", {
+let job = await fq.jobs.createFromUrl("https://www.googleapis.com/drive/v3/files/FILE_ID?alt=media", {
   provider: "gdrive",
   downloadToken: "ya29…", // forwarded to the fetcher, never stored
   metadata: { assetId: "A003_C008" }, // echoed on every Job and webhook
@@ -76,7 +76,7 @@ const response = await fetch("https://example.com/live.ts");
 await fq.jobs.create(response.body!, { fileName: "live.ts" });
 
 // Upload with your own tooling instead:
-const pending = await fq.jobs.createUpload({ fileName: "big.mxf", fileSizeBytes: 80_000_000_000 });
+const pending = await fq.jobs.createUpload({ fileName: "big.mxf", fileSizeBytes: 20_000_000_000 });
 console.log(pending.upload?.resumableUrl, pending.upload?.headers); // send every header verbatim
 ```
 
@@ -84,7 +84,7 @@ The signed URL is single-use (its headers carry `x-goog-if-generation-match: 0`)
 answers 412 because the object already exists (a retry after a lost response, or a replayed create
 whose upload already landed), the SDK treats the upload as done.
 
-Batches of up to 100 URLs:
+Batches of up to 100 URLs (with `independent`, at most your active-job limit: 50 by default):
 
 ```ts
 const batch = await fq.batches.create(

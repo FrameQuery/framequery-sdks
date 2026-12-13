@@ -37,8 +37,8 @@ returns a builder that you `.await` directly (or `.send().await`).
 
 ## URL jobs
 
-Anything that starts with `http://` or `https://` is fetched by the server; nothing is downloaded to
-your machine.
+An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
+the media file itself, not a share page.
 
 ```rust
 use framequery::{JobState, ProcessingMode};
@@ -51,7 +51,7 @@ let result = client
 // Or step by step:
 let job = client
     .jobs()
-    .create_from_url("https://drive.google.com/file/d/…")
+    .create_from_url("https://www.googleapis.com/drive/v3/files/FILE_ID?alt=media")
     .provider("gdrive")
     .download_token("ya29…") // forwarded to the fetcher, never stored
     .metadata([("assetId", "A003_C008")]) // echoed on every Job and webhook
@@ -92,7 +92,7 @@ let job = client.jobs().wait(&job.job_id).timeout(Duration::from_secs(3600)).awa
 let job = client.jobs().create(UploadSource::reader(tokio::io::stdin(), None)).file_name("live.ts").await?;
 
 // Upload with your own tooling instead:
-let pending = client.jobs().create_upload("big.mxf").file_size_bytes(80_000_000_000).await?;
+let pending = client.jobs().create_upload("big.mxf").file_size_bytes(20_000_000_000).await?;
 let target = pending.upload.expect("create responses carry the upload target");
 println!("{:?} {:?}", target.resumable_url, target.headers); // send every header verbatim
 ```
@@ -101,7 +101,7 @@ The signed URL is single-use (its headers carry `x-goog-if-generation-match: 0`)
 answers 412 because the object already exists (a retry after a lost response, or a replayed create
 whose upload already landed), the SDK treats the upload as done.
 
-Batches of up to 100 URLs:
+Batches of up to 100 URLs (with `independent`, at most your active-job limit: 50 by default):
 
 ```rust
 use framequery::{BatchClip, BatchMode};

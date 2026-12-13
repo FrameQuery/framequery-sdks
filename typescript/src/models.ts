@@ -262,7 +262,6 @@ export interface WebhookEvent {
   type: "job.completed" | "job.failed" | "job.cancelled" | "webhook.test" | (string & {});
   timestamp: string;
   data: Job;
-  links: Record<string, string>;
   [key: string]: unknown;
 }
 
@@ -568,7 +567,6 @@ export function parseWebhookEvent(d: Raw, id: string): WebhookEvent {
     type: str(d, "type"),
     timestamp: str(d, "timestamp"),
     data: parseJob(obj(d, "data")),
-    links: strMap(d, "links"),
   };
 }
 

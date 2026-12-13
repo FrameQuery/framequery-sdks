@@ -186,7 +186,7 @@ Field lists use Python names; TS uses the wire camelCase. "?" = `None`/`null` wh
 | `PricingTier` | `vision_cents_per_hour`, `transcript_cents_per_hour`, `volume_vision_cents_per_hour`, `volume_transcript_cents_per_hour`, `all_cents_per_hour`, `volume_all_cents_per_hour` |
 | `PriceEstimate` | `cents`, `usd`, `currency`, `billable_seconds`, `duration_seconds?`, `tier`, `mode`, `audio_tracks`, `prior_usage_seconds`, `request_id?` |
 | `Formats` | `standard`, `audio_only`, `raw: {r3d, braw, arri}` (bools), `raw_extensions`, `blocked`, `unknown_extensions?`, `limits: {standard_max_bytes?, raw_max_bytes?, max_duration_sec?, upload_url_expiry_seconds?}`, `request_id?` |
-| `WebhookEvent` | `id` (the `webhook-id` header), `type`, `timestamp`, `data: Job`, `links` |
+| `WebhookEvent` | `id` (the `webhook-id` header), `type`, `timestamp`, `data: Job` |
 | `WebhookDelivery` | `id`, `job_id`, `event_type`, `url_host?`, `status`, `attempts`, `last_status?`, `last_error?`, `disabled`, `delivered_at?`, `created_at?` |
 | `WebhookTestResult` | `delivered`, `status_code`, `latency_ms?`, `error?` |
 
@@ -421,6 +421,9 @@ once). SDKs never hardcode, add to or filter that set: whatever the API returned
   first response was lost, or a replayed create (same idempotency key) whose upload already landed,
   gets 412. The upload is complete, not failed; progress reports `(total, total)` when the total is
   known. Without this a lost response would surface as an error and invite a duplicate job.
+* **No `uploadUrl` in the create response** means a replayed create whose upload URLs expired (1 h).
+  `create()` then reads the job: it returns it unless it is `awaiting_upload` or `expired`, where it
+  raises `UploadError` naming the job and asking for a new idempotency key.
 * No `Authorization` header, no SDK default headers and none of the HTTP stack's defaults (headers,
   auth, cookies of a caller-supplied `httpx` client) are sent to GCS; only `uploadHeaders` (on the
   single `PUT` and the session-start `POST`, never on session-URI requests), `Content-Length`,

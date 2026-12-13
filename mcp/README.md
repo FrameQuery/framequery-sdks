@@ -127,7 +127,7 @@ include a `next` field: one sentence telling the model what to do next.
 
 | Argument | Type | Default | |
 |---|---|---|---|
-| `source` | string | required | Public `http(s)` URL (FrameQuery fetches it), or an absolute local path / `file:` URL inside the allowed directories |
+| `source` | string | required | Public `https` URL of the media file (FrameQuery fetches it), or an absolute local path / `file:` URL inside the allowed directories |
 | `mode` | `all` \| `transcript` \| `vision` | `all` | `all` = scenes + transcript, $1.50 per footage-hour on standard formats; single-stage modes cost less, camera RAW more |
 | `metadata` | object | none | Up to 16 string values echoed on the job (keys 1–40 characters, values ≤ 512) |
 
@@ -314,7 +314,7 @@ API errors keep the API's stable code (`NOT_FOUND`, `RESULTS_NOT_READY`, `RATE_L
 |---|---|
 | `API_KEY_MISSING` | `FRAMEQUERY_API_KEY` is not set |
 | `CONFIG_INVALID` | An environment variable has an invalid value |
-| `SOURCE_INVALID` | Not an http(s) URL or an absolute path to a regular file |
+| `SOURCE_INVALID` | Not an https URL or an absolute path to a regular file |
 | `PATH_NOT_ALLOWED` | The file is outside the allowed directories (or local uploads are disabled) |
 | `FILE_NOT_FOUND` / `FILE_UNREADABLE` | The file does not exist or cannot be read |
 | `SPEND_LIMIT_REACHED` | `FRAMEQUERY_MAX_SPEND_CENTS` reached |

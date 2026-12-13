@@ -393,7 +393,7 @@ export class FrameQuery {
   }
 
   /**
-   * Create a job (an http(s) URL is fetched by the server; anything else is uploaded), wait for
+   * Create a job (an https URL is fetched by the server; anything else is uploaded), wait for
    * it, and fetch its results. Rejects with {@link JobFailedError} (failed / expired),
    * {@link JobCancelledError} or {@link WaitTimeoutError}. A stage that did not run gives `null`.
    */
@@ -450,7 +450,16 @@ export class Jobs extends Resource {
         idempotencyKey: options.idempotencyKey,
       });
       const target = job.upload;
-      if (!target?.url) throw new UploadError("The create response carried no upload URL.");
+      if (!target?.url) {
+        // A replayed create (same idempotency key) whose upload URLs expired.
+        const current = await this.get(job.jobId);
+        if (current.state === "awaiting_upload" || current.state === "expired") {
+          throw new UploadError(
+            `The upload URLs of job ${job.jobId} have expired. Create a new job with a new idempotency key.`,
+          );
+        }
+        return current;
+      }
       if (options.audioTracks?.length) await this.uploadAudioTracks(target, options.audioTracks);
       await uploadToTarget(this.client._uploadContext(), target, source, {
         chunkSize: options.chunkSize ? roundChunkSize(options.chunkSize) : DEFAULT_CHUNK_SIZE,

@@ -77,7 +77,7 @@ module FrameQuery
       "#<FrameQuery::Client base_url=#{@base_url.inspect} api_key=#{@api_key ? '[redacted]' : 'nil'}>"
     end
 
-    # Creates a job (an http(s) URL is fetched by the server; anything else is uploaded), waits for
+    # Creates a job (an https URL is fetched by the server; anything else is uploaded), waits for
     # it and fetches its results. Raises JobFailedError (failed / expired), JobCancelledError or
     # WaitTimeoutError. A stage that did not run gives nil. A block receives every polled Job.
     def process(source, processing_mode: nil, callback_url: nil, metadata: nil, audio_tracks: nil,

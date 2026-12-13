@@ -43,7 +43,7 @@ func IsURL(src string) bool {
 	return strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://")
 }
 
-// Process creates a job, waits for it and fetches its results. src is an http(s) URL (fetched by
+// Process creates a job, waits for it and fetches its results. src is an https URL (fetched by
 // the server) or a local file path (uploaded straight to cloud storage). Use
 // [Client.ProcessReader] for any other io.Reader.
 //

@@ -138,6 +138,21 @@ class ClientTest < Minitest::Test
     assert_equal [[1000, 1000]], progress
   end
 
+  def test_replayed_create_with_expired_urls_reads_the_job
+    %w[completed failed awaiting_upload expired].each do |state|
+      replay = ok(job("awaiting_upload", { "expiresInSeconds" => 0, "maxUploadBytes" => 1000 }))
+      script = TestSupport::Script.new([replay, ok(job(state))])
+      client = new_client(script, api_key: "fq_x")
+      if %w[awaiting_upload expired].include?(state)
+        err = assert_raises(FrameQuery::UploadError) { client.jobs.create(StringIO.new("x"), idempotency_key: "k") }
+        assert_includes err.message, "new idempotency key"
+      else
+        assert_equal state, client.jobs.create(StringIO.new("x"), idempotency_key: "k").state
+      end
+      assert_equal %w[POST GET], script.requests.map(&:method)
+    end
+  end
+
   def test_create_from_a_path_uploads_audio_tracks_first
     Dir.mktmpdir do |dir|
       path = File.join(dir, "A003_C008.mov")

@@ -484,9 +484,21 @@ impl CreateJob {
         let (data, request_id) = self.client.data(spec).await?;
         let job = Job::parse(data, request_id);
         let Some(target) = job.upload.clone() else {
-            return Err(
-                UploadError::new("the create response carried no upload URL", None, 0).into(),
-            );
+            // A replayed create (same idempotency key) whose upload URLs expired.
+            let current = self.client.jobs().get(&job.job_id).await?;
+            if matches!(current.state, JobState::AwaitingUpload | JobState::Expired) {
+                return Err(UploadError::new(
+                    format!(
+                        "the upload URLs of job {} have expired; \
+                         create a new job with a new idempotency key",
+                        job.job_id
+                    ),
+                    None,
+                    0,
+                )
+                .into());
+            }
+            return Ok(current);
         };
         // Audio tracks first: processing starts when the main upload lands.
         let urls: HashMap<i64, String> = target

@@ -439,7 +439,7 @@ module FrameQuery
 
   # A verified webhook. +id+ is the webhook-id header: dedupe on it.
   class WebhookEvent < Model
-    attr_reader :id, :type, :timestamp, :data, :links
+    attr_reader :id, :type, :timestamp, :data
 
     def initialize(raw, event_id)
       super(raw)
@@ -447,7 +447,6 @@ module FrameQuery
       @type = Util.str(@raw, "type")
       @timestamp = Util.str(@raw, "timestamp")
       @data = Job.new(Util.obj(@raw, "data"))
-      @links = Util.str_map(@raw, "links")
     end
   end
 

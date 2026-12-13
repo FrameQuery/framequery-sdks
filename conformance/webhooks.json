@@ -10,9 +10,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -27,9 +27,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,c6GaCIpNMMp16J2DYSGtaGthY61xXLZAD/Suz5SAwEY="
+        "webhook-signature": "v1,B5YMR4x+j9FUOCHz34h5ZuCDrVLtzIslIJDkwn32V3k="
       },
-      "payload": "{\"type\":\"job.failed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"failed\",\"status\":\"VISION_FAILED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"failed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"error\":{\"code\":\"VISION_FAILED\",\"message\":\"Scene analysis failed.\",\"stage\":\"vision\"}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.failed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"failed\",\"status\":\"VISION_FAILED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"failed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"error\":{\"code\":\"VISION_FAILED\",\"message\":\"Scene analysis failed.\",\"stage\":\"vision\"}}}",
       "expected": {
         "valid": true,
         "event_type": "job.failed",
@@ -44,9 +44,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,gjPR2rqaG/qJ1wY6Agaeb1uVchVA9bSg+PAOESEDXo0="
+        "webhook-signature": "v1,Ip2b+KpTN5wImXg6fjGdE7RxjtMXRU9I8eZkUUQylXs="
       },
-      "payload": "{\"type\":\"job.cancelled\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"cancelled\",\"status\":\"CANCELLED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.cancelled\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"cancelled\",\"status\":\"CANCELLED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]}}",
       "expected": {
         "valid": true,
         "event_type": "job.cancelled",
@@ -61,9 +61,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,DPYL7NekUewzkMjnrdOJ3fHKdF1kSzYNAPQAgasDm4w="
+        "webhook-signature": "v1,1vww8Imb1xaJjKplJlZliap7aOFtYXQ12pSae+1IwHo="
       },
-      "payload": "{\"type\":\"webhook.test\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"webhook.test\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]}}",
       "expected": {
         "valid": true,
         "event_type": "webhook.test",
@@ -78,9 +78,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,dGv1RRJmdHIm2/C2VEpV7ZGSBPQejxdDUWWTUYKpbMw= v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,Jq04uq4lfdxa8liFJJJC21kCrTptLkiuQ6XSCAi/w3E= v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "note": "Rotation window: the server signs with the previous secret and the current one; the receiver holds the current secret.",
       "expected": {
         "valid": true,
@@ -96,9 +96,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA= v1,dGv1RRJmdHIm2/C2VEpV7ZGSBPQejxdDUWWTUYKpbMw="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo= v1,Jq04uq4lfdxa8liFJJJC21kCrTptLkiuQ6XSCAi/w3E="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "note": "A receiver that has not updated yet verifies with the previous secret during the 24 h overlap.",
       "expected": {
         "valid": true,
@@ -114,9 +114,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1a,bm90LWEtcmVhbC1zaWduYXR1cmU= v2,AAAA v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1a,bm90LWEtcmVhbC1zaWduYXR1cmU= v2,AAAA v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -131,9 +131,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,not-base64!!! v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,not-base64!!! v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -148,9 +148,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -165,9 +165,9 @@
       "headers": {
         "Webhook-Id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "Webhook-Timestamp": "1760356800",
-        "Webhook-Signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "Webhook-Signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -182,9 +182,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356500",
-        "webhook-signature": "v1,gevJS0xQLGStTY3jCWhpv3kbEVjD+kiN4E9fgM7UaVc="
+        "webhook-signature": "v1,LCEIJQMOwkZZDp4DuCwf6dH+GBmN5FpObS01sjUh5Lo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -199,9 +199,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760357100",
-        "webhook-signature": "v1,Lxh6e0dK4H9s8pmpljWWL4zUstqcg4FANsWLqFYMwpU="
+        "webhook-signature": "v1,I9lu4Mld1tO7QQ5PMfRY10d6xt5umSyJEo7jLx6Z198="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -216,9 +216,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,twayxL53vxvAgi8KqUJenI/Vt/5vmsZ9aIY9exVsJ1Q="
+        "webhook-signature": "v1,gYb5QpvvTyE5/Tb3RSpKrzr0pQo8WlPmxXDaBzfgq1U="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"originalFilename\":\"Präsentation – Café ☕.mp4\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"originalFilename\":\"Präsentation – Café ☕.mp4\"}}",
       "expected": {
         "valid": true,
         "event_type": "job.completed",
@@ -233,9 +233,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,TwrwIa72lLPNx+N+CVlE2X1aXNpNtv1GI9QUSou0u/c="
+        "webhook-signature": "v1,bhMWK53Z9e6Xmy1gIylIxaRDPE0dnQ8A0QFvGjneDyU="
       },
-      "payload": "{\"type\":\"job.archived\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.archived\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[]}}",
       "expected": {
         "valid": true,
         "event_type": "job.archived",
@@ -250,9 +250,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356499",
-        "webhook-signature": "v1,++K4cyjij0O9mHuhw7mJ+0DKDYca1yCofxKTK7CKv1c="
+        "webhook-signature": "v1,Cs3O+suq3ITAPCQidBtr5rFXefycroEWnv6MYONuhZk="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "timestamp_too_old"
@@ -265,9 +265,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760357101",
-        "webhook-signature": "v1,caBCiSFrXpyEv0vGb0euZ7LVr6xzuAADyi631q3zeV4="
+        "webhook-signature": "v1,1G8Oe/yc/c6SkJpa9p9eUeFzyDMr9lmtlp3ebISc/Kw="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "timestamp_too_new"
@@ -280,9 +280,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760270400",
-        "webhook-signature": "v1,vMlMOI2SijOZXH6S77MokdeIwsAp4CYmOrxtkBL7NbI="
+        "webhook-signature": "v1,uwFxcnfuhLNfMfxX0EVMx/PdAIgKS04hiRKtdfDYmt0="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "timestamp_too_old"
@@ -295,9 +295,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":1}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":1}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -310,9 +310,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\n  \"type\": \"job.completed\",\n  \"timestamp\": \"2025-10-13T12:00:00Z\",\n  \"data\": {\n    \"jobId\": \"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\n    \"state\": \"completed\",\n    \"status\": \"VISION_COMPLETED\",\n    \"processingMode\": \"all\",\n    \"format\": {\n      \"tier\": \"standard\",\n      \"extension\": \"mp4\"\n    },\n    \"stages\": {\n      \"ingest\": {\n        \"status\": \"completed\"\n      },\n      \"vision\": {\n        \"status\": \"completed\"\n      },\n      \"transcript\": {\n        \"status\": \"completed\"\n      }\n    },\n    \"metadata\": {\n      \"assetId\": \"A003_C008\"\n    },\n    \"links\": {\n      \"self\": \"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"\n    },\n    \"statusHistory\": [],\n    \"billing\": {\n      \"tier\": \"standard\",\n      \"currency\": \"USD\",\n      \"billableSeconds\": 1848,\n      \"estimatedCents\": 77,\n      \"chargedCents\": 77\n    }\n  },\n  \"links\": {\n    \"self\": \"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"\n  }\n}",
+      "payload": "{\n  \"type\": \"job.completed\",\n  \"timestamp\": \"2025-10-13T12:00:00Z\",\n  \"data\": {\n    \"jobId\": \"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\n    \"state\": \"completed\",\n    \"status\": \"VISION_COMPLETED\",\n    \"processingMode\": \"all\",\n    \"format\": {\n      \"tier\": \"standard\",\n      \"extension\": \"mp4\"\n    },\n    \"stages\": {\n      \"ingest\": {\n        \"status\": \"completed\"\n      },\n      \"vision\": {\n        \"status\": \"completed\"\n      },\n      \"transcript\": {\n        \"status\": \"completed\"\n      }\n    },\n    \"metadata\": {\n      \"assetId\": \"A003_C008\"\n    },\n    \"links\": {\n      \"self\": \"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"\n    },\n    \"statusHistory\": [],\n    \"billing\": {\n      \"tier\": \"standard\",\n      \"currency\": \"USD\",\n      \"billableSeconds\": 1848,\n      \"estimatedCents\": 77,\n      \"chargedCents\": 77\n    }\n  }\n}",
       "note": "Verify the raw bytes you received; re-serialised JSON never matches.",
       "expected": {
         "valid": false,
@@ -326,9 +326,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -341,9 +341,9 @@
       "headers": {
         "webhook-id": "another-message-id",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -356,9 +356,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356799",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -371,9 +371,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1a,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1a,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -388,7 +388,7 @@
         "webhook-timestamp": "1760356800",
         "webhook-signature": ""
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_signature"
@@ -400,9 +400,9 @@
       "now": 1760356800,
       "headers": {
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "missing_header"
@@ -414,9 +414,9 @@
       "now": 1760356800,
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "missing_header"
@@ -430,7 +430,7 @@
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800"
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "missing_header"
@@ -443,9 +443,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "yesterday",
-        "webhook-signature": "v1,VA8SvZ99hGhG0E6TdBJjXD+QjvNNloXSNuYzMf8WeV0="
+        "webhook-signature": "v1,nhOvmDjH5yg8UXPyJsqUFE5tkxzpY/MkdAm7KQVstp0="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_timestamp"
@@ -458,9 +458,9 @@
       "headers": {
         "webhook-id": "3f2a8b1c-9d4e-5f60-8a7b-1c2d3e4f5a6b",
         "webhook-timestamp": "1760356800",
-        "webhook-signature": "v1,LFI407oFefmvO5f23eq3bg6+oCYdvb2SqKLpM9mH8GA="
+        "webhook-signature": "v1,dGoSCoEmICo5tRv/DzsH0lTJLcZDozAP/hDhN6aIVYo="
       },
-      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"}}",
+      "payload": "{\"type\":\"job.completed\",\"timestamp\":\"2025-10-13T12:00:00Z\",\"data\":{\"jobId\":\"0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\",\"state\":\"completed\",\"status\":\"VISION_COMPLETED\",\"processingMode\":\"all\",\"format\":{\"tier\":\"standard\",\"extension\":\"mp4\"},\"stages\":{\"ingest\":{\"status\":\"completed\"},\"vision\":{\"status\":\"completed\"},\"transcript\":{\"status\":\"completed\"}},\"metadata\":{\"assetId\":\"A003_C008\"},\"links\":{\"self\":\"https://api.framequery.com/v1/api/jobs/0b5e6c1e-6f43-4a0e-9d4c-2f7f3c1b9a10\"},\"statusHistory\":[],\"billing\":{\"tier\":\"standard\",\"currency\":\"USD\",\"billableSeconds\":1848,\"estimatedCents\":77,\"chargedCents\":77}}}",
       "expected": {
         "valid": false,
         "reason": "invalid_secret"

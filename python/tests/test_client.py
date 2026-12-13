@@ -316,6 +316,30 @@ def test_storage_requests_carry_exactly_the_signed_headers() -> None:
     assert extra == {"content-length", "user-agent", "host"}, extra
 
 
+@pytest.mark.parametrize("state", ["completed", "failed", "awaiting_upload", "expired"])
+def test_replayed_create_with_expired_urls_reads_the_job(state: str) -> None:
+    replay = ok(job("awaiting_upload", expiresInSeconds=0, maxUploadBytes=1000))
+
+    def run_sync(script: Script) -> Any:
+        return sync_client(script).jobs.create(b"x", file_name="a.mp4", idempotency_key="k")
+
+    def run_async(script: Script) -> Any:
+        async def go() -> Any:
+            async with async_client(script) as fq:
+                return await fq.jobs.create(b"x", file_name="a.mp4", idempotency_key="k")
+
+        return asyncio.run(go())
+
+    for run in (run_sync, run_async):
+        script = Script([replay, ok(job(state))])
+        if state in ("awaiting_upload", "expired"):
+            with pytest.raises(framequery.UploadError, match=f"{JOB_ID}.*new idempotency key"):
+                run(script)
+        else:
+            assert run(script).state == state
+        assert [r.method for r in script.requests] == ["POST", "GET"]
+
+
 def test_upload_error_carries_status() -> None:
     script = Script([created(), {"status": 403, "headers": {}}])
     with pytest.raises(framequery.UploadError) as info:

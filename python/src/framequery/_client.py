@@ -64,6 +64,7 @@ from ._uploads import (
     plan_upload,
     round_chunk_size,
     run_plan_sync,
+    upload_expired_message,
 )
 from .webhooks import DEFAULT_TOLERANCE, HeadersLike, Payload
 
@@ -204,7 +205,7 @@ class FrameQuery:
         chunk_size: Optional[int] = None,
         resumable_threshold: Optional[int] = None,
     ) -> ProcessResult:
-        """Create a job (an http(s) URL is fetched by the server; anything else is uploaded),
+        """Create a job (an https URL is fetched by the server; anything else is uploaded),
         wait for it, and fetch its results.
 
         Raises :class:`JobFailedError` (failed / expired), :class:`JobCancelledError` or
@@ -294,7 +295,11 @@ class JobsResource(_Resource):
             )
             target = job.upload
             if target is None or not target.url:
-                raise UploadError("The create response carried no upload URL.")
+                # A replayed create (same idempotency key) whose upload URLs expired.
+                job = self.get(job.job_id)
+                if job.state in ("awaiting_upload", "expired"):
+                    raise UploadError(upload_expired_message(job.job_id))
+                return job
             if audio_tracks:
                 self._upload_audio_tracks(target, audio_tracks)
             run_plan_sync(

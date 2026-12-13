@@ -686,11 +686,10 @@ func parseFormats(o object, raw json.RawMessage, requestID string) *Formats {
 // retries of one event, so dedupe on it.
 type WebhookEvent struct {
 	rawJSON
-	ID        string            `json:"-"`
-	Type      string            `json:"type"`
-	Timestamp string            `json:"timestamp"`
-	Data      Job               `json:"data"`
-	Links     map[string]string `json:"links"`
+	ID        string `json:"-"`
+	Type      string `json:"type"`
+	Timestamp string `json:"timestamp"`
+	Data      Job    `json:"data"`
 }
 
 func parseWebhookEvent(o object, raw json.RawMessage, id string) *WebhookEvent {
@@ -701,7 +700,6 @@ func parseWebhookEvent(o object, raw json.RawMessage, id string) *WebhookEvent {
 		Type:      o.str("type"),
 		Timestamp: o.str("timestamp"),
 		Data:      parseJob(d, draw, ""),
-		Links:     o.strMap("links"),
 	}
 }
 

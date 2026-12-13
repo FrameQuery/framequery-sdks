@@ -194,6 +194,21 @@ describe("process()", () => {
 // --- jobs.create uploads -----------------------------------------------------------------------
 
 describe("jobs.create uploads", () => {
+  it.each(["completed", "failed", "awaiting_upload", "expired"])(
+    "a replayed create with expired upload URLs reads the job (%s)",
+    async (state) => {
+      const replay = ok(job("awaiting_upload", { expiresInSeconds: 0, maxUploadBytes: 1000 }));
+      const script = new Script([replay, ok(job(state))]);
+      const call = client(script).jobs.create(new Uint8Array(1), { fileName: "a.mp4", idempotencyKey: "k" });
+      if (state === "awaiting_upload" || state === "expired") {
+        await expect(call).rejects.toThrow(new RegExp(`${JOB_ID}.*new idempotency key`));
+      } else {
+        expect((await call).state).toBe(state);
+      }
+      expect(script.requests.map((r) => (r as Json).method)).toEqual(["POST", "GET"]);
+    },
+  );
+
   it("a path uses its basename; chunk sizes round up to 256 KiB", async () => {
     const size = 300 * 1024;
     const dir = mkdtempSync(join(tmpdir(), "fq-test-"));

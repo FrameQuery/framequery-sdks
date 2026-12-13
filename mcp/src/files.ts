@@ -72,7 +72,7 @@ export async function resolveLocalFile(source: string, allowed: AllowedDirs): Pr
       throw new ToolError(
         "SOURCE_INVALID",
         `"${source}" is not a valid file: URL (${(e as Error).message})`,
-        "Pass an absolute local path or a public http(s) URL.",
+        "Pass an absolute local path or a public https URL.",
         DOCS.localFiles,
       );
     }
@@ -81,8 +81,8 @@ export async function resolveLocalFile(source: string, allowed: AllowedDirs): Pr
   if (!isAbsolute(p)) {
     throw new ToolError(
       "SOURCE_INVALID",
-      `"${source}" is neither an http(s) URL nor an absolute file path`,
-      "Pass a public http(s) URL, or the absolute path of a local file.",
+      `"${source}" is neither an https URL nor an absolute file path`,
+      "Pass a public https URL, or the absolute path of a local file.",
       DOCS.localFiles,
     );
   }
@@ -94,7 +94,7 @@ export async function resolveLocalFile(source: string, allowed: AllowedDirs): Pr
     throw new ToolError(
       "PATH_NOT_ALLOWED",
       `Local uploads are disabled: ${why}`,
-      `Set FRAMEQUERY_ALLOWED_DIRS in this MCP server's env to the folders it may upload from (separate several with "${delimiter}"), or pass a public http(s) URL instead.`,
+      `Set FRAMEQUERY_ALLOWED_DIRS in this MCP server's env to the folders it may upload from (separate several with "${delimiter}"), or pass a public https URL instead.`,
       DOCS.localFiles,
     );
   }

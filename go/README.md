@@ -34,15 +34,15 @@ for _, s := range res.Scenes {
 
 ## URL jobs
 
-Anything that starts with `http://` or `https://` is fetched by the server; nothing is downloaded to
-your machine.
+An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
+the media file itself, not a share page.
 
 ```go
 res, err := c.Process(ctx, "https://cdn.example.com/keynote.mp4",
 	&framequery.ProcessParams{ProcessingMode: framequery.ProcessingModeTranscript})
 
 // Or step by step:
-job, err := c.Jobs.CreateFromURL(ctx, "https://drive.google.com/file/d/…", &framequery.CreateFromURLParams{
+job, err := c.Jobs.CreateFromURL(ctx, "https://www.googleapis.com/drive/v3/files/FILE_ID?alt=media", &framequery.CreateFromURLParams{
 	Provider:      "gdrive",
 	DownloadToken: "ya29…",                                   // forwarded to the fetcher, never stored
 	Metadata:      map[string]string{"assetId": "A003_C008"}, // echoed on every Job and webhook
@@ -86,7 +86,7 @@ resp, _ := http.Get("https://example.com/live.ts")
 job, err = c.Jobs.Create(ctx, resp.Body, &framequery.CreateJobParams{FileName: "live.ts"})
 
 // Upload with your own tooling instead:
-pending, err := c.Jobs.CreateUpload(ctx, &framequery.CreateUploadParams{FileName: "big.mxf", FileSizeBytes: 80_000_000_000})
+pending, err := c.Jobs.CreateUpload(ctx, &framequery.CreateUploadParams{FileName: "big.mxf", FileSizeBytes: 20_000_000_000})
 fmt.Println(pending.Upload.ResumableURL, pending.Upload.Headers) // send every header verbatim
 ```
 
@@ -94,7 +94,7 @@ The signed URL is single-use (its headers carry `x-goog-if-generation-match: 0`)
 answers 412 because the object already exists (a retry after a lost response, or a replayed create
 whose upload already landed), the SDK treats the upload as done.
 
-Batches of up to 100 URLs:
+Batches of up to 100 URLs (with `independent`, at most your active-job limit: 50 by default):
 
 ```go
 batch, err := c.Batches.Create(ctx, []framequery.BatchClip{

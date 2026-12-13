@@ -226,6 +226,26 @@ func TestCreateUploadsFromBytesReader(t *testing.T) {
 	}
 }
 
+func TestReplayedCreateWithExpiredURLsReadsTheJob(t *testing.T) {
+	for _, state := range []JobState{StateCompleted, StateFailed, StateAwaitingUpload, StateExpired} {
+		replay := ok200(jobData("awaiting_upload", jsonMap{"expiresInSeconds": float64(0), "maxUploadBytes": float64(1000)}))
+		s := newScript(t, replay, ok200(jobData(string(state), nil)))
+		c := newTestClient(s, WithAPIKey("fq_x"))
+		job, err := c.Jobs.Create(context.Background(), bytes.NewReader([]byte("x")), &CreateJobParams{IdempotencyKey: "k"})
+		if state == StateAwaitingUpload || state == StateExpired {
+			var ue *UploadError
+			if !errors.As(err, &ue) || !strings.Contains(ue.Error(), "new idempotency key") {
+				t.Errorf("%s: err = %v, want UploadError", state, err)
+			}
+		} else if err != nil || job.State != state {
+			t.Errorf("%s: job = %+v, err = %v", state, job, err)
+		}
+		if len(s.requests) != 2 || s.requests[1].method != http.MethodGet {
+			t.Errorf("%s: requests = %+v", state, s.requests)
+		}
+	}
+}
+
 func TestCreateFromFileUsesBaseNameAndUploadsAudioTracksFirst(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "A003_C008.mov")

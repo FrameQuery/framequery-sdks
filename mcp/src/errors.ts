@@ -37,7 +37,7 @@ export function missingKeyError(): ToolError {
 /** What to do, per API error code (the DX review's error table, one line each). */
 const HINTS: Record<string, string> = {
   INVALID_REQUEST: "Fix the argument and call the tool again.",
-  INVALID_URL: "Pass a full public http(s) URL.",
+  INVALID_URL: "Pass a full public https URL.",
   URL_NOT_ALLOWED: "Use a publicly reachable URL: private, local and metadata addresses are refused.",
   INVALID_CALLBACK_URL: "Use a public HTTPS callback URL.",
   UNAUTHORIZED: `Check FRAMEQUERY_API_KEY in this MCP server's config (keys start fq_live_; manage them at ${KEYS_URL}).`,

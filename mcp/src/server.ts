@@ -10,7 +10,7 @@ import {
   type ServerNotification,
   type ServerRequest,
 } from "@modelcontextprotocol/sdk/types.js";
-import { FrameQuery, type Job, type Logger, WaitTimeoutError } from "framequery";
+import { FrameQuery, type Job, type Logger, UploadError, WaitTimeoutError } from "framequery";
 import type * as z from "zod";
 
 import { type Config, loadConfig } from "./config.js";
@@ -73,6 +73,9 @@ export interface FrameQueryMcpServer {
   session: Session;
   close(): Promise<void>;
 }
+
+/** Jobs of one file whose upload expired that process_video steps over before giving up. */
+const MAX_EXPIRED_REPLAYS = 5;
 
 /** Per API request; uploads have their own (longer) timeout in the SDK. */
 const API_TIMEOUT_MS = 20_000;
@@ -210,7 +213,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
         title: "Process a video",
         description:
           "Submit a video or audio file to FrameQuery for scene detection with captions (vision) and a speaker-labelled transcript. " +
-          "`source` is a public http(s) URL (FrameQuery fetches it) or an absolute local path (uploaded from this machine in the background; it must be inside the allowed directories). " +
+          "`source` is a public https URL (FrameQuery fetches it) or an absolute local path (uploaded from this machine in the background; it must be inside the allowed directories). " +
           "Returns the job at once and never waits for processing: call wait_for_job until done is true, then get_transcript / get_scenes. " +
           "BILLABLE: $1.50 per footage-hour for mode=all on standard formats, billed per second with a 30 s minimum; single-stage modes cost less and camera RAW more. " +
           "Call estimate_cost first for long footage. Only stages that complete are charged. " +
@@ -234,7 +237,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
           try {
             new URL(src);
           } catch {
-            throw new ToolError("SOURCE_INVALID", `"${src}" is not a valid URL`, "Pass a full public http(s) URL.");
+            throw new ToolError("SOURCE_INVALID", `"${src}" is not a valid URL`, "Pass a full public https URL.");
           }
           const key = idempotencyKey(["url", src, mode, canonicalMetadata(meta)]);
           const known = session.getByKey(key);
@@ -255,31 +258,53 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
           throw new ToolError(
             "SOURCE_INVALID",
             `Unsupported source "${src}"`,
-            "Pass a public http(s) URL or the absolute path of a local file (for cloud storage, use a signed https URL).",
+            "Pass a public https URL or the absolute path of a local file (for cloud storage, use a signed https URL).",
           );
         }
         const file = await resolveLocalFile(src, await allowedDirs());
         const formats = await session.getFormats();
         if (formats) checkFormat(file, formats);
-        const key = idempotencyKey(["file", file.path, file.size, file.mtimeMs, mode, canonicalMetadata(meta)]);
-        const known = session.getByKey(key);
+        const sourceKey = idempotencyKey(["file", file.path, file.size, file.mtimeMs, mode, canonicalMetadata(meta)]);
+        const known = session.getByKey(sourceKey);
+        const uploadDead = (job: Job) => job.state === "awaiting_upload" || job.state === "expired";
         if (known) {
           const job = await refresh(known.jobId);
-          if (job.state === "awaiting_upload" && known.upload?.state === "failed") {
-            session.startUpload(known);
-            return jobResult(job, "Retrying the upload of the existing job:");
+          if (known.upload?.state !== "failed" || !uploadDead(job)) {
+            return jobResult(job, "Already submitted (same file and options):");
           }
-          return jobResult(job, "Already submitted (same file and options):");
+        } else {
+          await session.checkLimits();
         }
-        await session.checkLimits();
-        const job = await client.jobs.createUpload({
-          fileName: file.fileName,
-          fileSizeBytes: file.size,
-          processingMode: mode,
-          metadata: meta,
-          idempotencyKey: key,
-        });
-        const t = session.track(job, key, { ...file, mode, metadata: meta });
+        // A replayed create whose upload URLs expired (an upload that failed over an hour ago, or
+        // before a restart) has no URL. Such a job can only expire, so submit the file again under
+        // a key derived from it.
+        let key = sourceKey;
+        let job: Job;
+        for (let attempt = 0; ; attempt++) {
+          if (attempt === MAX_EXPIRED_REPLAYS) {
+            throw new UploadError("The API returned no upload URL for this file.");
+          }
+          job = await client.jobs.createUpload({
+            fileName: file.fileName,
+            fileSizeBytes: file.size,
+            processingMode: mode,
+            metadata: meta,
+            idempotencyKey: key,
+          });
+          if (job.upload) break;
+          job = await client.jobs.get(job.jobId);
+          if (!uploadDead(job)) {
+            session.track(job, key, null, sourceKey);
+            await session.observe(job);
+            return jobResult(job, "Already submitted (same file and options):");
+          }
+          key = idempotencyKey([key, job.jobId]);
+        }
+        if (known && job.jobId === known.jobId) {
+          session.startUpload(known);
+          return jobResult(job, "Retrying the upload of the existing job:");
+        }
+        const t = session.track(job, key, { ...file, mode, metadata: meta }, sourceKey);
         if (job.state === "awaiting_upload") session.startUpload(t);
         await session.observe(job);
         session.watch(t);

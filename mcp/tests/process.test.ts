@@ -83,7 +83,7 @@ describe("process_video: URLs", () => {
     expect(s3.isError).toBe(true);
     expect(s3.text).toMatch(/^SOURCE_INVALID: Unsupported source/);
     const rel = await h.call("process_video", { source: "videos/clip.mp4" });
-    expect(rel.text).toMatch(/^SOURCE_INVALID: .* neither an http\(s\) URL nor an absolute file path/);
+    expect(rel.text).toMatch(/^SOURCE_INVALID: .* neither an https URL nor an absolute file path/);
     expect(h.fake.requests).toHaveLength(0);
   });
 });
@@ -146,6 +146,45 @@ describe("process_video: local files", () => {
     expect(retry.data.jobId).toBe(jobId);
     expect(retry.text).toMatch(/^Retrying the upload/);
     await until(() => fake.uploads.size === 1);
+    expect(fake.jobs.size).toBe(1);
+  });
+
+  it("submits the file again when the failed upload's URLs have expired", async () => {
+    const folder = dir();
+    const file = video(folder);
+    const fake = new FakeApi();
+    fake.uploadFailures = 1;
+    h = await connect({ fake, config: { allowedDirs: [folder] } });
+    const dead = (await h.call("process_video", { source: file })).data.jobId as string;
+    await until(() => h?.mcp.session.get(dead)?.upload?.state === "failed");
+    fake.expireUploads();
+
+    const res = await h.call("process_video", { source: file });
+    const jobId = res.data.jobId as string;
+    expect(res.text).toMatch(/^Submitted/);
+    expect(jobId).not.toBe(dead);
+    await until(() => fake.uploads.size === 1);
+
+    const again = await h.call("process_video", { source: file });
+    expect(again.text).toMatch(/^Already submitted/);
+    expect(again.data.jobId).toBe(jobId);
+    expect(fake.jobs.size).toBe(2);
+  });
+
+  it("finds the finished job of an earlier process after its upload URLs expired", async () => {
+    const folder = dir();
+    const file = video(folder);
+    const fake = new FakeApi();
+    h = await connect({ fake, config: { allowedDirs: [folder] } });
+    const jobId = (await h.call("process_video", { source: file })).data.jobId as string;
+    await until(() => fake.uploads.size === 1);
+    await h.close();
+    fake.expireUploads();
+
+    h = await connect({ fake, config: { allowedDirs: [folder] } });
+    const res = await h.call("process_video", { source: file });
+    expect(res.text).toMatch(/^Already submitted/);
+    expect(res.data.jobId).toBe(jobId);
     expect(fake.jobs.size).toBe(1);
   });
 

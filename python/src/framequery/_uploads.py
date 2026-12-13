@@ -113,6 +113,13 @@ def _retryable(out: Any) -> bool:
     return out.status in (408, 429) or 500 <= out.status <= 599
 
 
+def upload_expired_message(job_id: str) -> str:
+    return (
+        f"The upload URLs of job {job_id} have expired. "
+        "Create a new job with a new idempotency key."
+    )
+
+
 def _fail(out: Any, offset: int, what: str) -> UploadError:
     if isinstance(out, BaseException):
         detail = str(out) or type(out).__name__

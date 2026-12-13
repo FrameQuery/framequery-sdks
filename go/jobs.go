@@ -174,7 +174,16 @@ func (s *JobsService) Create(ctx context.Context, file io.Reader, params *Create
 	}
 	target := job.Upload
 	if target == nil || target.URL == "" {
-		return nil, &UploadError{Message: "the create response carried no upload URL"}
+		// A replayed create (same idempotency key) whose upload URLs expired.
+		current, err := s.Get(ctx, job.JobID)
+		if err != nil {
+			return nil, err
+		}
+		if current.State == StateAwaitingUpload || current.State == StateExpired {
+			return nil, &UploadError{Message: "the upload URLs of job " + job.JobID +
+				" have expired; create a new job with a new idempotency key"}
+		}
+		return current, nil
 	}
 	c := s.client
 	if len(params.AudioTracks) > 0 {

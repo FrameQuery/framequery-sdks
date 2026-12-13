@@ -88,7 +88,8 @@ module FrameQuery
             audio_tracks: audio_tracks, idempotency_key: idempotency_key
           )
           target = job.upload
-          raise UploadError, "The create response carried no upload URL." if target.nil? || target.url.empty?
+          # No URL: a replayed create (same idempotency key) whose upload URLs expired.
+          return expired_upload(job.job_id) if target.nil? || target.url.empty?
 
           upload_audio_tracks(target, audio_tracks) if audio_tracks
           @client.send(:uploader).upload(
@@ -214,6 +215,14 @@ module FrameQuery
 
       private
 
+      def expired_upload(job_id)
+        job = get(job_id)
+        return job unless %w[awaiting_upload expired].include?(job.state)
+
+        raise UploadError, "The upload URLs of job #{job_id} have expired. " \
+                           "Create a new job with a new idempotency key."
+      end
+
       def next_poll_interval(job, poll_interval, sleeps)
         return [0.0, poll_interval.to_f].max unless poll_interval.nil?
 
@@ -242,7 +251,8 @@ module FrameQuery
       end
     end
 
-    # client.batches: up to 100 URL clips in one request.
+    # client.batches: up to 100 URL clips in one request (independent mode: at most the
+    # account's active-job limit).
     class Batches < Base
       # POST /jobs/batch. +clips+ are Hashes (or BatchClip) with source_url:, file_name:,
       # download_token:, provider:, metadata:. mode: "continuous" joins them into one job.

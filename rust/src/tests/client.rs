@@ -224,6 +224,28 @@ async fn create_uploads_bytes_with_the_signed_headers_only() {
 }
 
 #[tokio::test]
+async fn replayed_create_with_expired_urls_reads_the_job() {
+    for state in ["completed", "failed", "awaiting_upload", "expired"] {
+        let replay = ok(job(
+            "awaiting_upload",
+            &json!({ "expiresInSeconds": 0, "maxUploadBytes": 1000 }),
+        ));
+        let script = Script::new([replay, ok(job(state, &json!({})))]);
+        let (client, _) = test_client(&script, Options::key("fq_x"));
+        let result = client.jobs().create(vec![1_u8]).idempotency_key("k").await;
+        if matches!(state, "awaiting_upload" | "expired") {
+            let err = result.unwrap_err();
+            assert!(matches!(err, Error::Upload(_)), "{state}: {err:?}");
+            assert!(err.to_string().contains("new idempotency key"), "{err}");
+        } else {
+            assert_eq!(result.unwrap().state.as_str(), state);
+        }
+        let methods: Vec<_> = script.requests().iter().map(|r| r.method.clone()).collect();
+        assert_eq!(methods, ["POST", "GET"], "{state}");
+    }
+}
+
+#[tokio::test]
 async fn create_from_a_path_uploads_audio_tracks_first() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("A003_C008.mov");

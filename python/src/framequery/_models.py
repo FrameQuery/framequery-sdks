@@ -771,7 +771,6 @@ class WebhookEvent(_Model):
     type: str
     timestamp: str
     data: Job
-    links: Dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any], event_id: str) -> WebhookEvent:
@@ -780,7 +779,6 @@ class WebhookEvent(_Model):
             type=_str(d, "type"),
             timestamp=_str(d, "timestamp"),
             data=Job.from_dict(_dict(d, "data")),
-            links=_str_map(d, "links"),
         )
         m._keep(d)
         return m

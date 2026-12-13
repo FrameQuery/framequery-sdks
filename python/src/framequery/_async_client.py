@@ -67,6 +67,7 @@ from ._uploads import (
     plan_upload,
     round_chunk_size,
     run_plan_async,
+    upload_expired_message,
 )
 from .webhooks import DEFAULT_TOLERANCE, HeadersLike, Payload
 
@@ -290,7 +291,11 @@ class AsyncJobsResource(_AsyncResource):
             )
             target = job.upload
             if target is None or not target.url:
-                raise UploadError("The create response carried no upload URL.")
+                # A replayed create (same idempotency key) whose upload URLs expired.
+                job = await self.get(job.job_id)
+                if job.state in ("awaiting_upload", "expired"):
+                    raise UploadError(upload_expired_message(job.job_id))
+                return job
             if audio_tracks:
                 await self._upload_audio_tracks(target, audio_tracks)
             await run_plan_async(

@@ -30,15 +30,15 @@ for scene in result.scenes or []:
 
 ## URL jobs
 
-Anything that starts with `http://` or `https://` is fetched by the server; nothing is
-downloaded to your machine.
+An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
+the media file itself, not a share page.
 
 ```python
 result = fq.process("https://cdn.example.com/keynote.mp4", processing_mode="transcript")
 
 # Or step by step:
 job = fq.jobs.create_from_url(
-    "https://drive.google.com/file/d/…",
+    "https://www.googleapis.com/drive/v3/files/FILE_ID?alt=media",
     provider="gdrive",
     download_token="ya29…",           # forwarded to the fetcher, never stored
     metadata={"assetId": "A003_C008"},  # echoed on every Job and webhook
@@ -75,11 +75,11 @@ job = fq.jobs.wait(job.job_id, timeout=3600, on_progress=lambda j: print(j.state
 fq.jobs.create(iter_chunks(), file_name="live.ts")
 
 # Upload with your own tooling instead:
-job = fq.jobs.create_upload(file_name="big.mxf", file_size_bytes=80_000_000_000)
+job = fq.jobs.create_upload(file_name="big.mxf", file_size_bytes=20_000_000_000)
 print(job.upload.resumable_url, job.upload.headers)  # send every header verbatim
 ```
 
-Batches of up to 100 URLs:
+Batches of up to 100 URLs (with `independent`, at most your active-job limit: 50 by default):
 
 ```python
 batch = fq.batches.create(
