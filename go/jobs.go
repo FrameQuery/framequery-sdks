@@ -129,7 +129,7 @@ type CreateFromURLParams struct {
 	FileName string
 	// DownloadToken is a bearer token for the download (never stored by the server).
 	DownloadToken  string
-	Provider       string // gdrive or dropbox
+	Provider       string // gdrive, dropbox, onedrive or box
 	ProcessingMode ProcessingMode
 	CallbackURL    string
 	Metadata       map[string]string

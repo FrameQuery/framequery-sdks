@@ -2,7 +2,7 @@
  * FrameQuery quickstart.
  *
  *   npm install framequery
- *   export FRAMEQUERY_API_KEY=fq_live_...
+ *   export FRAMEQUERY_API_KEY=YOUR_API_KEY
  *   npx tsx examples/quickstart.ts interview.mp4          # or an https:// URL
  */
 

@@ -38,7 +38,9 @@ returns a builder that you `.await` directly (or `.send().await`).
 ## URL jobs
 
 An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
-the media file itself, not a share page.
+the media file itself, or be a share link of one file on Google Drive or Dropbox (OneDrive,
+SharePoint and Box links work with an access token; see
+[ways to send a video](https://www.framequery.com/docs/jobs#ways-to-send)).
 
 ```rust
 use framequery::{JobState, ProcessingMode};
@@ -230,7 +232,7 @@ creates (which always carry an idempotency key, so a retry never creates a secon
 
 ```rust
 let client = framequery::Client::builder() // also `framequery::FrameQuery::builder()`
-    .api_key("fq_live_…") // default: FRAMEQUERY_API_KEY
+    .api_key("YOUR_API_KEY") // default: FRAMEQUERY_API_KEY
     .base_url("https://…/v1/api") // default: FRAMEQUERY_BASE_URL or production
     .webhook_secret("whsec_…") // default: FRAMEQUERY_WEBHOOK_SECRET
     .timeout(std::time::Duration::from_secs(60)) // per API request attempt (uploads: 10 min per request)

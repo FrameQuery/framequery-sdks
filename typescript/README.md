@@ -33,7 +33,9 @@ for (const scene of result.scenes ?? []) {
 ## URL jobs
 
 An `https://` URL (string or `URL` object) is fetched by the server; nothing is downloaded to your
-machine. It must return the media file itself, not a share page.
+machine. It must return the media file itself, or be a share link of one file on Google Drive or
+Dropbox (OneDrive, SharePoint and Box links work with an access token; see
+[ways to send a video](https://www.framequery.com/docs/jobs#ways-to-send)).
 
 ```ts
 const result = await fq.process("https://cdn.example.com/keynote.mp4", { processingMode: "transcript" });
@@ -189,7 +191,7 @@ creates (which always carry an idempotency key, so a retry never creates a secon
 
 ```ts
 const fq = new FrameQuery({
-  apiKey: "fq_live_…", // default: FRAMEQUERY_API_KEY
+  apiKey: "YOUR_API_KEY", // default: FRAMEQUERY_API_KEY
   baseURL: "https://…/v1/api", // default: FRAMEQUERY_BASE_URL or production
   webhookSecret: "whsec_…", // default: FRAMEQUERY_WEBHOOK_SECRET
   timeout: 60_000, // ms per API request (uploads: 10 min per request)

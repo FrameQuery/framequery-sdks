@@ -1,7 +1,7 @@
 """FrameQuery quickstart.
 
 pip install framequery
-export FRAMEQUERY_API_KEY=fq_live_...
+export FRAMEQUERY_API_KEY=YOUR_API_KEY
 python examples/quickstart.py interview.mp4          # or an https:// URL
 """
 

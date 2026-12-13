@@ -630,7 +630,7 @@ impl CreateJobFromUrl {
         self
     }
 
-    /// Sets the provider: `gdrive` or `dropbox`.
+    /// Sets the provider: `gdrive`, `dropbox`, `onedrive` or `box`.
     #[must_use]
     pub fn provider(mut self, provider: impl Into<String>) -> Self {
         self.provider = Some(provider.into());

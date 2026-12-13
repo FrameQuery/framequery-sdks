@@ -15,7 +15,7 @@ export const processVideoInput = z.strictObject({
     .string()
     .min(1)
     .describe(
-      "Public https URL of the media file (FrameQuery fetches it), or the absolute path of a local file inside FRAMEQUERY_ALLOWED_DIRS (uploaded from this machine).",
+      "https link to the media file, or a Google Drive or Dropbox share link of one file (FrameQuery fetches it), or the absolute path of a local file inside FRAMEQUERY_ALLOWED_DIRS (uploaded from this machine).",
     ),
   mode: mode
     .default("all")

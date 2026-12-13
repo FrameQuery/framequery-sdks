@@ -135,7 +135,7 @@ impl Process {
         self
     }
 
-    /// Sets the provider: `gdrive` or `dropbox` (URLs).
+    /// Sets the provider: `gdrive`, `dropbox`, `onedrive` or `box` (URLs).
     #[must_use]
     pub fn provider(mut self, provider: impl Into<String>) -> Self {
         self.provider = Some(provider.into());

@@ -20,7 +20,7 @@ of the shared [conformance fixtures](./conformance). The Ruby port is verified i
 ## Quickstart
 
 ```bash
-export FRAMEQUERY_API_KEY=fq_live_...
+export FRAMEQUERY_API_KEY=YOUR_API_KEY
 ```
 
 ### Python
@@ -104,7 +104,7 @@ AI assistants nine tools (`process_video`, `wait_for_job`, `get_job`, `get_trans
 allowlist and per-session spend, duration and concurrency limits.
 
 ```bash
-claude mcp add --env FRAMEQUERY_API_KEY=fq_live_... --transport stdio framequery -- npx -y @framequery/mcp
+claude mcp add --env FRAMEQUERY_API_KEY=YOUR_API_KEY --transport stdio framequery -- npx -y @framequery/mcp
 ```
 
 See [mcp/README.md](./mcp/README.md) for Claude Desktop and Cursor configuration, the tool reference

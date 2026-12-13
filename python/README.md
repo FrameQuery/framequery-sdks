@@ -31,7 +31,9 @@ for scene in result.scenes or []:
 ## URL jobs
 
 An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
-the media file itself, not a share page.
+the media file itself, or be a share link of one file on Google Drive or Dropbox (OneDrive,
+SharePoint and Box links work with an access token; see
+[ways to send a video](https://www.framequery.com/docs/jobs#ways-to-send)).
 
 ```python
 result = fq.process("https://cdn.example.com/keynote.mp4", processing_mode="transcript")
@@ -190,7 +192,7 @@ Same methods as coroutines (asyncio). Callbacks may be plain functions or corout
 
 ```python
 fq = FrameQuery(
-    api_key="fq_live_…",          # default: FRAMEQUERY_API_KEY
+    api_key="YOUR_API_KEY",          # default: FRAMEQUERY_API_KEY
     base_url="https://…/v1/api",  # default: FRAMEQUERY_BASE_URL or production
     webhook_secret="whsec_…",     # default: FRAMEQUERY_WEBHOOK_SECRET
     timeout=60.0,                 # seconds per API request (uploads: 10 min per request)

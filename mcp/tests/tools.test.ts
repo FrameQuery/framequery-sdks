@@ -137,7 +137,7 @@ describe("API error mapping", () => {
     const res = await h.call("get_job", { jobId: JOB });
     expect(res.isError).toBe(true);
     expect(res.text).toBe(
-      "UNAUTHORIZED: Invalid API key (https://www.framequery.com/docs/errors#UNAUTHORIZED). What to do: Check FRAMEQUERY_API_KEY in this MCP server's config (keys start fq_live_; manage them at https://www.framequery.com/profile/api-keys). Request id: req_test.",
+      "UNAUTHORIZED: Invalid API key (https://www.framequery.com/docs/errors#UNAUTHORIZED). What to do: Check FRAMEQUERY_API_KEY in this MCP server's config (get or rotate the key at https://www.framequery.com/profile/api-keys). Request id: req_test.",
     );
   });
 

@@ -7,7 +7,7 @@ speaker-labelled transcripts, from a public URL or a local file.
 
 It runs locally over stdio (`npx -y @framequery/mcp`), is built on the
 [`framequery`](../typescript) TypeScript SDK, and needs Node.js 20 or newer and a FrameQuery API key
-(`fq_live_…`, from [framequery.com/profile/api-keys](https://www.framequery.com/profile/api-keys)).
+(from [framequery.com/profile/api-keys](https://www.framequery.com/profile/api-keys), once the account has credits).
 
 ```text
 You:    Summarise https://example.com/keynote.mp4 and list the product demos with timestamps.
@@ -28,7 +28,7 @@ Edit `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/
       "command": "npx",
       "args": ["-y", "@framequery/mcp"],
       "env": {
-        "FRAMEQUERY_API_KEY": "fq_live_…",
+        "FRAMEQUERY_API_KEY": "YOUR_API_KEY",
         "FRAMEQUERY_ALLOWED_DIRS": "/Users/you/Movies"
       }
     }
@@ -45,7 +45,7 @@ On Windows (native, not WSL) wrap `npx` in `cmd` and separate directories with `
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@framequery/mcp"],
       "env": {
-        "FRAMEQUERY_API_KEY": "fq_live_…",
+        "FRAMEQUERY_API_KEY": "YOUR_API_KEY",
         "FRAMEQUERY_ALLOWED_DIRS": "C:\\Users\\you\\Videos;D:\\Footage"
       }
     }
@@ -63,7 +63,7 @@ The server needs `FRAMEQUERY_API_KEY`; pass it with `--env` (keep an option such
 between `--env` and the server name):
 
 ```bash
-claude mcp add --env FRAMEQUERY_API_KEY=fq_live_… --transport stdio --scope user framequery -- npx -y @framequery/mcp
+claude mcp add --env FRAMEQUERY_API_KEY=YOUR_API_KEY --transport stdio --scope user framequery -- npx -y @framequery/mcp
 ```
 
 For a project-shared `.mcp.json`, keep the key in each developer's environment:
@@ -127,7 +127,7 @@ include a `next` field: one sentence telling the model what to do next.
 
 | Argument | Type | Default | |
 |---|---|---|---|
-| `source` | string | required | Public `https` URL of the media file (FrameQuery fetches it), or an absolute local path / `file:` URL inside the allowed directories |
+| `source` | string | required | `https` URL of the media file or a Google Drive or Dropbox share link (FrameQuery fetches it), or an absolute local path / `file:` URL inside the allowed directories |
 | `mode` | `all` \| `transcript` \| `vision` | `all` | `all` = scenes + transcript, $1.50 per footage-hour on standard formats; single-stage modes cost less, camera RAW more |
 | `metadata` | object | none | Up to 16 string values echoed on the job (keys 1–40 characters, values ≤ 512) |
 

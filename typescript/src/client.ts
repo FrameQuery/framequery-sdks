@@ -109,7 +109,7 @@ export interface BatchClip {
   sourceUrl: string;
   fileName?: string;
   downloadToken?: string;
-  provider?: "gdrive" | "dropbox" | (string & {});
+  provider?: "gdrive" | "dropbox" | "onedrive" | "box" | (string & {});
   metadata?: Record<string, string>;
 }
 
@@ -142,7 +142,7 @@ export interface CreateJobOptions extends CommonCreateOptions {
 export interface CreateFromUrlOptions extends CommonCreateOptions {
   fileName?: string;
   downloadToken?: string;
-  provider?: "gdrive" | "dropbox" | (string & {});
+  provider?: "gdrive" | "dropbox" | "onedrive" | "box" | (string & {});
 }
 
 export interface WaitOptions {

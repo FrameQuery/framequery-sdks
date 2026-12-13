@@ -2,7 +2,7 @@
 
 # Processes a file or URL and prints its transcript and scenes.
 #
-#   FRAMEQUERY_API_KEY=fq_live_... ruby -Ilib examples/quickstart.rb interview.mp4
+#   FRAMEQUERY_API_KEY=YOUR_API_KEY ruby -Ilib examples/quickstart.rb interview.mp4
 
 require "framequery"
 

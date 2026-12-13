@@ -35,7 +35,9 @@ for _, s := range res.Scenes {
 ## URL jobs
 
 An `https://` URL is fetched by the server; nothing is downloaded to your machine. It must return
-the media file itself, not a share page.
+the media file itself, or be a share link of one file on Google Drive or Dropbox (OneDrive,
+SharePoint and Box links work with an access token; see
+[ways to send a video](https://www.framequery.com/docs/jobs#ways-to-send)).
 
 ```go
 res, err := c.Process(ctx, "https://cdn.example.com/keynote.mp4",
@@ -213,7 +215,7 @@ creates (which always carry an idempotency key, so a retry never creates a secon
 
 ```go
 c := framequery.NewClient(
-	framequery.WithAPIKey("fq_live_…"),          // default: FRAMEQUERY_API_KEY
+	framequery.WithAPIKey("YOUR_API_KEY"),          // default: FRAMEQUERY_API_KEY
 	framequery.WithBaseURL("https://…/v1/api"),  // default: FRAMEQUERY_BASE_URL or production
 	framequery.WithWebhookSecret("whsec_…"),     // default: FRAMEQUERY_WEBHOOK_SECRET
 	framequery.WithTimeout(60*time.Second),      // per API request attempt (uploads: 10 min per request)

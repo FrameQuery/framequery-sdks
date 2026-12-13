@@ -213,7 +213,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
         title: "Process a video",
         description:
           "Submit a video or audio file to FrameQuery for scene detection with captions (vision) and a speaker-labelled transcript. " +
-          "`source` is a public https URL (FrameQuery fetches it) or an absolute local path (uploaded from this machine in the background; it must be inside the allowed directories). " +
+          "`source` is an https link to the file or a Google Drive or Dropbox share link (FrameQuery fetches it), or an absolute local path (uploaded from this machine in the background; it must be inside the allowed directories). " +
           "Returns the job at once and never waits for processing: call wait_for_job until done is true, then get_transcript / get_scenes. " +
           "BILLABLE: $1.50 per footage-hour for mode=all on standard formats, billed per second with a 30 s minimum; single-stage modes cost less and camera RAW more. " +
           "Call estimate_cost first for long footage. Only stages that complete are charged. " +

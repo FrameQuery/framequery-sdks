@@ -1,6 +1,6 @@
 // Command quickstart processes a file or URL and prints its transcript and scenes.
 //
-//	FRAMEQUERY_API_KEY=fq_live_... go run ./examples/quickstart interview.mp4
+//	FRAMEQUERY_API_KEY=YOUR_API_KEY go run ./examples/quickstart interview.mp4
 package main
 
 import (

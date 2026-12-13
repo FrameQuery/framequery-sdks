@@ -1,7 +1,7 @@
 //! Processes a file or URL and prints its transcript and scenes.
 //!
 //! ```text
-//! FRAMEQUERY_API_KEY=fq_live_... cargo run --example quickstart -- interview.mp4
+//! FRAMEQUERY_API_KEY=YOUR_API_KEY cargo run --example quickstart -- interview.mp4
 //! ```
 
 use framequery::{Client, Error, ErrorKind, Format};

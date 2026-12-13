@@ -37,12 +37,13 @@ export function missingKeyError(): ToolError {
 /** What to do, per API error code (the DX review's error table, one line each). */
 const HINTS: Record<string, string> = {
   INVALID_REQUEST: "Fix the argument and call the tool again.",
-  INVALID_URL: "Pass a full public https URL.",
+  INVALID_URL:
+    "Pass a direct https link to the file, or a Google Drive or Dropbox share link. Pages such as YouTube cannot be processed: download the file and pass its local path.",
   URL_NOT_ALLOWED: "Use a publicly reachable URL: private, local and metadata addresses are refused.",
   INVALID_CALLBACK_URL: "Use a public HTTPS callback URL.",
-  UNAUTHORIZED: `Check FRAMEQUERY_API_KEY in this MCP server's config (keys start fq_live_; manage them at ${KEYS_URL}).`,
+  UNAUTHORIZED: `Check FRAMEQUERY_API_KEY in this MCP server's config (get or rotate the key at ${KEYS_URL}).`,
   INSUFFICIENT_SCOPE: "This key may not do that; contact FrameQuery support.",
-  ACCOUNT_SUSPENDED: "The account is suspended; contact FrameQuery support.",
+  ACCOUNT_SUSPENDED: "The account is suspended or one of its payments is disputed; contact FrameQuery support.",
   INSUFFICIENT_CREDITS: `Top up credits at ${KEYS_URL}, then call the tool again.`,
   NOT_FOUND: "Check the jobId (list_jobs shows recent jobs).",
   RESULTS_UNAVAILABLE: "Do not retry: this output will never exist. get_job shows which stages ran.",
@@ -54,7 +55,8 @@ const HINTS: Record<string, string> = {
   IDEMPOTENCY_BODY_MISMATCH: "This source was submitted with different options in the last 24 h; use the same options.",
   RATE_LIMITED: "Wait for the Retry-After period, then call the tool again.",
   TOO_MANY_ACTIVE_JOBS: "Wait for running jobs to finish (wait_for_job), then submit again.",
-  THROTTLED: "The account is temporarily restricted; contact FrameQuery support if it persists.",
+  THROTTLED:
+    "New jobs are paused, often because many recent URLs could not be downloaded. Check them, wait for the Retry-After period, then try again.",
   INTERNAL_ERROR: "Retry later; quote the request id to FrameQuery support if it persists.",
   SERVICE_UNAVAILABLE: "Retry after the Retry-After period.",
 };
