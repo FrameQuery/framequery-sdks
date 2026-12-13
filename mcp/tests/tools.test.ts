@@ -176,7 +176,7 @@ describe("API error mapping", () => {
     const res = await h.call("process_video", { source: "https://example.com/talk.mp4" });
     expect(res.isError).toBe(true);
     expect(res.text).toMatch(
-      /^INSUFFICIENT_CREDITS: Insufficient credits \(https:\/\/www\.framequery\.com\/docs\/errors#INSUFFICIENT_CREDITS\)\. What to do: Top up credits at https:\/\/www\.framequery\.com\/profile\/api-keys/,
+      /^INSUFFICIENT_CREDITS: Insufficient credits \(https:\/\/www\.framequery\.com\/docs\/errors#INSUFFICIENT_CREDITS\)\. What to do: Top up API credits at https:\/\/www\.framequery\.com\/profile\/api-keys/,
     );
   });
 

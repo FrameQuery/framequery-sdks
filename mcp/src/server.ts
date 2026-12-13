@@ -84,7 +84,7 @@ const WAIT_GRACE_MS = 8_000;
 export const INSTRUCTIONS = [
   "FrameQuery turns video and audio into timestamped scenes (captions, objects, shot types) and speaker-labelled transcripts.",
   "Workflow: process_video (returns at once) -> wait_for_job until done is true (each call waits at most 50 s) -> get_transcript / get_scenes (paged).",
-  "Processing is billed per footage-second ($1.50 per hour for scenes + transcript); use estimate_cost before long videos and get_balance for credits.",
+  "Processing is billed per footage-second ($1.50 per hour for scenes + transcript); use estimate_cost before long videos and get_balance for API credits.",
   "Every job result has a `next` field saying what to do next.",
 ].join(" ");
 
@@ -587,7 +587,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
     {
       title: "Credit balance",
       description:
-        "Credits available, held by running jobs, pay-as-you-go status and this month's usage, plus this MCP server's own spend and concurrency limits. Free.",
+        "API credits available, held by running jobs, pay-as-you-go status and this month's usage, plus this MCP server's own spend and concurrency limits. Free.",
       inputSchema: emptyInput,
       outputSchema: balanceOutput,
       annotations: { title: "Credit balance", readOnlyHint: true, openWorldHint: false },
@@ -608,7 +608,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
         session: limits,
       };
       const parts: string[] = [];
-      if (!api.available) parts.push("Credits could not be read right now; try again shortly.");
+      if (!api.available) parts.push("API credits could not be read right now; try again shortly.");
       else {
         if (api.availableCents !== null) {
           let line = `Available ${usd(api.availableCents)}`;
@@ -622,7 +622,7 @@ export function createFrameQueryMcpServer(options: ServerOptions = {}): FrameQue
         if (structured.monthUsageHours !== null) parts.push(`This month: ${structured.monthUsageHours} h processed.`);
       }
       parts.push(
-        `This server: ${usd(limits.estimatedSpendCents)} of its ${usd(limits.maxSpendCents)} spend limit used, ${limits.activeJobs} of ${limits.maxActiveJobs} active jobs. Top up at ${KEYS_URL}.`,
+        `This server: ${usd(limits.estimatedSpendCents)} of its ${usd(limits.maxSpendCents)} spend limit used, ${limits.activeJobs} of ${limits.maxActiveJobs} active jobs. Top up API credits at ${KEYS_URL}.`,
       );
       return ok(structured, parts.join(" "));
     }),

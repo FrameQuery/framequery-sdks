@@ -99,7 +99,7 @@ class AuthenticationError(APIError):
 
 
 class InsufficientCreditsError(APIError):
-    """402: buy credits or use a pay-as-you-go plan."""
+    """402: buy API credits or use a pay-as-you-go plan."""
 
 
 class PermissionDeniedError(APIError):

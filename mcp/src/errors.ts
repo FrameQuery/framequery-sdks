@@ -44,7 +44,7 @@ const HINTS: Record<string, string> = {
   UNAUTHORIZED: `Check FRAMEQUERY_API_KEY in this MCP server's config (get or rotate the key at ${KEYS_URL}).`,
   INSUFFICIENT_SCOPE: "This key may not do that; contact FrameQuery support.",
   ACCOUNT_SUSPENDED: "The account is suspended or one of its payments is disputed; contact FrameQuery support.",
-  INSUFFICIENT_CREDITS: `Top up credits at ${KEYS_URL}, then call the tool again.`,
+  INSUFFICIENT_CREDITS: `Top up API credits at ${KEYS_URL}, then call the tool again. Hours from a FrameQuery desktop app plan don't count for the API.`,
   NOT_FOUND: "Check the jobId (list_jobs shows recent jobs).",
   RESULTS_UNAVAILABLE: "Do not retry: this output will never exist. get_job shows which stages ran.",
   JOB_NOT_CANCELLABLE: "Nothing to cancel: the job has already finished.",

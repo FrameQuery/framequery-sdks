@@ -74,7 +74,7 @@ module FrameQuery
   # 401, or no API key configured (raised locally before any network I/O).
   class AuthenticationError < APIError; end
 
-  # 402: buy credits or use a pay-as-you-go plan.
+  # 402: buy API credits or use a pay-as-you-go plan.
   class InsufficientCreditsError < APIError; end
 
   # 403: account suspended (or a scope the key lacks).

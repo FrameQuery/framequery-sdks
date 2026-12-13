@@ -58,7 +58,7 @@ export class InvalidRequestError extends APIError {
 export class AuthenticationError extends APIError {
   override name = "AuthenticationError";
 }
-/** 402: buy credits or use a pay-as-you-go plan. */
+/** 402: buy API credits or use a pay-as-you-go plan. */
 export class InsufficientCreditsError extends APIError {
   override name = "InsufficientCreditsError";
 }

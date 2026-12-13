@@ -89,7 +89,7 @@ pub enum ErrorKind {
     InvalidRequest,
     /// 401, or no API key configured (returned before any network I/O).
     Authentication,
-    /// 402: buy credits or use a pay-as-you-go plan.
+    /// 402: buy API credits or use a pay-as-you-go plan.
     InsufficientCredits,
     /// 403: account suspended (or a scope the key lacks).
     PermissionDenied,

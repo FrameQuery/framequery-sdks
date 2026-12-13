@@ -7,7 +7,8 @@ speaker-labelled transcripts, from a public URL or a local file.
 
 It runs locally over stdio (`npx -y @framequery/mcp`), is built on the
 [`framequery`](../typescript) TypeScript SDK, and needs Node.js 20 or newer and a FrameQuery API key
-(from [framequery.com/profile/api-keys](https://www.framequery.com/profile/api-keys), once the account has credits).
+(from [framequery.com/profile/api-keys](https://www.framequery.com/profile/api-keys), once the account has
+API credits). API credits are separate from the FrameQuery desktop app: its plans don't include the API.
 
 ```text
 You:    Summarise https://example.com/keynote.mp4 and list the product demos with timestamps.
@@ -306,7 +307,7 @@ Failures come back as tool results with `isError: true` and one line of text:
 <CODE>: <message> (<docUrl>). What to do: <hint>
 ```
 
-for example `INSUFFICIENT_CREDITS: Insufficient credits (https://www.framequery.com/docs/errors#INSUFFICIENT_CREDITS). What to do: Top up credits at https://www.framequery.com/profile/api-keys, then call the tool again.`
+for example `INSUFFICIENT_CREDITS: Insufficient credits (https://www.framequery.com/docs/errors#INSUFFICIENT_CREDITS). What to do: Top up API credits at https://www.framequery.com/profile/api-keys, then call the tool again. Hours from a FrameQuery desktop app plan don't count for the API.`
 API errors keep the API's stable code (`NOT_FOUND`, `RESULTS_NOT_READY`, `RATE_LIMITED`, …, with
 `Retry after N s` when the API sent `Retry-After`). Codes from this server:
 

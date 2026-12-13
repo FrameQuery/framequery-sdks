@@ -83,8 +83,8 @@
       "name": "INSUFFICIENT_CREDITS",
       "status": 402,
       "headers": {},
-      "body": { "error": "Insufficient API credits. Add credits to your account to continue.", "code": "INSUFFICIENT_CREDITS", "docUrl": "https://framequery.com/docs/errors#INSUFFICIENT_CREDITS", "requestId": "req_09" },
-      "expected": { "class": "InsufficientCreditsError", "status": 402, "code": "INSUFFICIENT_CREDITS", "message": "Insufficient API credits. Add credits to your account to continue.", "doc_url": "https://framequery.com/docs/errors#INSUFFICIENT_CREDITS", "param": null, "request_id": "req_09", "retry_after": null }
+      "body": { "error": "Insufficient API credits. Add API credits to your account to continue. Desktop plan hours can't be used for the API.", "code": "INSUFFICIENT_CREDITS", "docUrl": "https://framequery.com/docs/errors#INSUFFICIENT_CREDITS", "requestId": "req_09" },
+      "expected": { "class": "InsufficientCreditsError", "status": 402, "code": "INSUFFICIENT_CREDITS", "message": "Insufficient API credits. Add API credits to your account to continue. Desktop plan hours can't be used for the API.", "doc_url": "https://framequery.com/docs/errors#INSUFFICIENT_CREDITS", "param": null, "request_id": "req_09", "retry_after": null }
     },
     {
       "name": "JOB_NOT_CANCELLABLE",
