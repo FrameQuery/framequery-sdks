@@ -433,8 +433,7 @@ impl Job {
     pub(crate) fn parse(mut o: Obj, request_id: Option<String>) -> Self {
         let state = o
             .opt_string("state")
-            .map(|s| JobState::parse(&s))
-            .unwrap_or_default();
+            .map_or_else(JobState::default, |s| JobState::parse(&s));
         let upload = o
             .contains("uploadUrl")
             .then(|| UploadTarget::parse(&mut o))

@@ -24,7 +24,7 @@ use crate::uploads::{
 };
 
 /// The default `wait()` deadline.
-pub const DEFAULT_WAIT_TIMEOUT: Duration = Duration::from_secs(2 * 60 * 60);
+pub const DEFAULT_WAIT_TIMEOUT: Duration = Duration::from_hours(2);
 
 /// First polling interval in seconds when the job reports no ETA (DESIGN.md section 8).
 const POLL_INITIAL: f64 = 2.0;
